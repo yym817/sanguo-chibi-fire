@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 230" role="img" aria-labelledby="title desc">
+  <title id="title">曹军步卒</title>
+  <desc id="desc">原创写实风格曹军士卒，穿暗红布袍与铁札甲，持长矛列阵。</desc>
+  <defs>
+    <linearGradient id="iron" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#ded9c8"/>
+      <stop offset=".22" stop-color="#9ca39b"/>
+      <stop offset=".5" stop-color="#56615e"/>
+      <stop offset=".76" stop-color="#c5c3b4"/>
+      <stop offset="1" stop-color="#424c49"/>
+    </linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9b4036"/>
+      <stop offset=".48" stop-color="#6e302d"/>
+      <stop offset="1" stop-color="#382c2b"/>
+    </linearGradient>
+    <linearGradient id="skin" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#dfb18a"/>
+      <stop offset=".6" stop-color="#ad795b"/>
+      <stop offset="1" stop-color="#704e40"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="92" cy="219" rx="38" ry="6" fill="#19201c" opacity=".28"/>
+  <!-- Spear -->
+  <path d="M37 24L142 193" fill="none" stroke="#483a2d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M27 8L43 1L41 31L34 39L31 26Z" fill="url(#iron)" stroke="#343d39" stroke-width="2.5"/>
+  <path d="M37 34Q25 43 31 54M42 33Q51 40 49 50" fill="none" stroke="#9e3b32" stroke-width="3.5"/>
+  <path d="M34 22L39 10" stroke="#fff9e9" stroke-width="1.5"/>
+  <!-- Back leg, cloth trousers, greaves -->
+  <path d="M70 148Q80 155 82 169L68 194L56 211L46 207L53 188L53 163Z" fill="url(#cloth)" stroke="#332e2b" stroke-width="3"/>
+  <path d="M73 174L85 179L72 202L59 196Z" fill="url(#iron)" stroke="#3b4541" stroke-width="3"/>
+  <path d="M55 199Q64 197 70 204L66 213L44 214Q42 207 55 199Z" fill="#353a38" stroke="#242b28" stroke-width="3"/>
+  <path d="M95 151Q111 156 112 173L119 194L110 211L99 207L96 189L83 171Z" fill="url(#cloth)" stroke="#332e2b" stroke-width="3"/>
+  <path d="M99 177L114 178L119 200L105 203Z" fill="url(#iron)" stroke="#3b4541" stroke-width="3"/>
+  <path d="M106 200Q116 197 123 204L122 213L101 213L100 208Z" fill="#353a38" stroke="#242b28" stroke-width="3"/>
+  <path d="M59 186L74 192M103 187L117 188" stroke="#c3a45c" stroke-width="2"/>
+  <!-- Robe and segmented lamellar armor -->
+  <path d="M64 82Q78 74 99 81L113 103L108 155Q91 168 65 155L56 113Z" fill="url(#cloth)" stroke="#332e2b" stroke-width="3.5"/>
+  <path d="M68 87Q83 79 101 87L109 108L103 145Q87 154 68 144L62 111Z" fill="url(#iron)" stroke="#343d39" stroke-width="3"/>
+  <path d="M65 95L105 96M64 103L107 104M65 112L106 113M66 121L105 122M68 130L103 131M71 139L100 140" fill="none" stroke="#394541" stroke-width="2"/>
+  <path d="M71 91L79 95L74 101L66 98ZM83 91L91 95L86 101L78 98ZM95 92L103 96L99 102L91 99ZM70 108L78 112L73 118L65 115ZM83 108L91 112L86 118L78 115ZM97 109L105 113L100 119L92 116ZM73 126L81 130L76 136L68 133ZM87 126L95 130L90 136L82 133ZM99 127L106 131L102 137L94 134Z" fill="#bac0b5" stroke="#65716c" stroke-width="1"/>
+  <path d="M86 84L94 84L92 97L86 97Z" fill="#a33b31" stroke="#49332e" stroke-width="2"/>
+  <path d="M76 147L102 149L100 158L72 157Z" fill="#a17d47" stroke="#4b4031" stroke-width="2"/>
+  <!-- Shoulder guards and arms -->
+  <path d="M63 88Q52 81 47 91L51 105L67 111L75 100Z" fill="url(#iron)" stroke="#394340" stroke-width="3"/>
+  <path d="M102 87Q114 82 121 93L114 108L100 111L96 101Z" fill="url(#iron)" stroke="#394340" stroke-width="3"/>
+  <path d="M54 101L47 116L56 126L68 111Z" fill="url(#cloth)" stroke="#3a302b" stroke-width="3"/>
+  <path d="M111 103L124 114L116 128L104 116Z" fill="url(#cloth)" stroke="#3a302b" stroke-width="3"/>
+  <path d="M55 117L70 106L76 115L64 130L55 128Z" fill="url(#iron)" stroke="#394340" stroke-width="3"/>
+  <path d="M115 114L132 129L126 139L108 126Z" fill="url(#iron)" stroke="#394340" stroke-width="3"/>
+  <path d="M60 125Q66 120 72 125L70 133L61 135Z" fill="url(#skin)" stroke="#644939" stroke-width="2"/>
+  <path d="M126 133Q134 130 138 138L135 145L126 143Z" fill="url(#skin)" stroke="#644939" stroke-width="2"/>
+  <!-- Neck and face -->
+  <path d="M77 67L99 67L101 84Q89 92 76 82Z" fill="url(#skin)" stroke="#61483a" stroke-width="2.5"/>
+  <path d="M68 45Q69 26 88 25Q108 27 109 47L104 67Q97 78 84 73Q71 68 68 45Z" fill="url(#skin)" stroke="#594438" stroke-width="3"/>
+  <path d="M72 48Q78 57 87 57L83 70Q74 66 72 58Z" fill="#8b604b" opacity=".42"/>
+  <path d="M77 44L85 43M94 42L101 44" stroke="#302d2a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M78 47L83 48M95 47L100 48" stroke="#292c29" stroke-width="2" stroke-linecap="round"/>
+  <path d="M90 45L87 56L92 58M83 64Q91 68 99 62" fill="none" stroke="#66483a" stroke-width="2"/>
+  <path d="M83 66Q92 69 99 64" fill="none" stroke="#4b342e" stroke-width="2.5"/>
+  <!-- Steel helmet and cheek guards -->
+  <path d="M64 48Q60 28 79 17L98 19Q112 27 113 48L103 43L97 34L89 43L78 34L71 48Z" fill="url(#iron)" stroke="#394340" stroke-width="3.5"/>
+  <path d="M81 22Q75 10 82 4Q95 9 96 22Z" fill="#8e3931" stroke="#4d302c" stroke-width="2.5"/>
+  <path d="M67 46L70 66L80 74L77 50M108 46L104 67L97 74L99 49" fill="url(#iron)" stroke="#394340" stroke-width="2.5"/>
+  <path d="M68 39Q88 31 109 40" fill="none" stroke="#eee9d9" stroke-width="2"/>
+  <circle cx="88" cy="40" r="2.5" fill="#b99555"/>
+  <!-- Worn steel highlights -->
+  <path d="M71 88L78 86M98 88L105 91M72 119L78 121M96 124L103 126M75 143L82 145" fill="none" stroke="#fffbed" stroke-width="1.5" opacity=".8"/>
+</svg>
