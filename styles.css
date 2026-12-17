@@ -49,6 +49,7 @@ button { font-family: inherit; cursor: pointer; }
 .map-heading { display: flex; justify-content: space-between; align-items: end; margin: 6px 0 14px; }
 .eyebrow { color: var(--red); font-size: 12px; letter-spacing: 5px; }
 .map-heading h2 { font-size: 34px; margin: 4px 0 0; letter-spacing: 8px; }
+.map-heading .party-count { margin:5px 0 0;color:#6b6248;font-size:13px;font-weight:700;letter-spacing:1px; }
 .battlefield {
   height: 590px; display: grid; grid-template-columns: 1fr 220px; gap: 18px;
   border: 1px solid #756642; padding: 18px;
@@ -76,13 +77,15 @@ button { font-family: inherit; cursor: pointer; }
 .level-node span { display:block;text-align:center;font-size:7px;line-height:1.15;margin-top:2px;white-space:normal; }
 .campaign-card { border-left: 1px solid #a29467; padding: 20px 12px; text-align: center; }
 .portrait {
-  width: 130px; height: 130px; margin: 18px auto 10px; display: grid; place-items: center;
+  position:relative;overflow:hidden;width: 130px; height: 130px; margin: 18px auto 10px; display: grid; place-items: center;
   border-radius: 50%; border: 7px double #8d7a50; background: #cfc099;
   font-size: 58px; color: #783b30; box-shadow: inset 0 0 30px rgba(77,59,35,.18);
 }
+.portrait img { display:block;width:100%;height:100%;object-fit:cover;filter:drop-shadow(1px 3px 2px rgba(32,35,27,.3)); }
 .campaign-card h3 { margin: 8px 0 2px; font-size: 24px; }
 .campaign-card p { margin: 0 0 14px; color: #74694d; font-size: 12px; }
 .campaign-card .level-hint { margin-top: 20px; padding: 10px 6px; border-top: 1px solid #a29467; color: #5d553f; line-height: 1.8; }
+.campaign-card .party-roster { margin:10px 0 0;padding:8px 6px;border:1px solid #a29467;background:rgba(238,226,189,.55);color:#4f5138;font-weight:700;line-height:1.6; }
 .hero-stats { text-align: left; display: grid; gap: 7px; margin: 12px 0 18px; }
 .stat { display: grid; grid-template-columns: 38px 1fr 32px; align-items: center; font-size: 12px; }
 .stat-bar { height: 7px; background: #b9aa80; }
@@ -94,6 +97,17 @@ button { font-family: inherit; cursor: pointer; }
 .primary-button { width: 100%; background: var(--red); color: #fff3d6; border-color: #72241d; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
 .battle-screen { height: 690px; }
 .battle-hud { height: 76px; display: grid; grid-template-columns: 140px 1fr 140px; align-items: center; text-align: center; }
+.party-hud { position:absolute;z-index:75;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;max-width:calc(100% - 16px); }
+.party-switch-slots { display:flex;justify-content:center;gap:6px; }
+.party-slot { width:100px;min-height:48px;padding:4px 6px;display:grid;grid-template-columns:18px 1fr;align-items:center;gap:2px 4px;border:2px solid #726746;background:rgba(238,226,189,.92);color:#373528;box-shadow:0 2px 5px rgba(0,0,0,.2); }
+.party-slot kbd { grid-row:1 / 3;min-width:16px;height:20px;margin:0;background:#4d513e; }
+.party-slot strong { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px; }
+.party-slot small { font-size:9px;line-height:1.1; }
+.party-slot.active { border-color:#a63d30;background:#fff0c8;box-shadow:0 0 0 2px rgba(180,75,47,.3); }
+.party-slot:disabled { cursor:default;opacity:.72; }
+.party-health { grid-column:1 / -1;height:4px;background:#643a30; }
+.party-health i { display:block;width:100%;height:100%;background:#79a85c;transition:width .2s; }
+.party-switch-status { padding:2px 8px;border:1px solid rgba(89,77,49,.55);background:rgba(238,226,189,.8);color:#554b34;font-size:10px;letter-spacing:.5px;white-space:nowrap; }
 .back-button { justify-self: start; border: 0; background: none; color: #5d553f; font-weight: 700; }
 .chapter span { display: block; color: var(--red); font-size: 11px; letter-spacing: 4px; }
 .chapter strong { font-size: 24px; letter-spacing: 5px; }
@@ -131,6 +145,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .hero-unit .unit-body { position:absolute;bottom:0;left:-4px;width:232px;height:218px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible; }
 .hero-model { display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 5px 3px rgba(32,35,27,.36));transform-origin:50% 95%;animation:hero-breathe 2.4s ease-in-out infinite; }
+.hero-unit.walking .zhaoyun-model { --horse-gait-state:running; }
 .hero-sword { position:absolute;z-index:5;left:57%;top:40%;width:112px;height:12px;opacity:0;pointer-events:none;transform-origin:8% 50%;background:linear-gradient(180deg,#f8fff8 0,#abb8b8 35%,#fff 52%,#7d898b 76%,#e0e6dd 100%);clip-path:polygon(0 28%,82% 28%,100% 50%,82% 72%,0 72%); }
 .hero-unit.facing-left .hero-sword { left:35%; }
 .hero-sword::before { content:"";position:absolute;left:0;top:-8px;width:5px;height:28px;border-radius:3px;background:linear-gradient(90deg,#76502f,#e7c56e,#76502f); }
@@ -150,6 +165,13 @@ button { font-family: inherit; cursor: pointer; }
 .hero-unit .unit-body.hero-glyph[data-hero="guanyu"] { background:radial-gradient(circle at 38% 30%,#76916c,#304638 72%);color:#f0e2bd; }
 .hero-unit .unit-body.hero-glyph[data-hero="zhangfei"] { background:radial-gradient(circle at 38% 30%,#8d5749,#422b2b 72%);color:#f0d7b4; }
 .hero-unit .unit-body.hero-glyph[data-hero="liubei"] { background:radial-gradient(circle at 38% 30%,#8b8064,#464133 72%);color:#f4e8c7; }
+.hero-unit.ally-unit { width:150px;height:178px;opacity:.96; }
+.hero-unit.ally-unit .unit-body { left:5px;width:140px;height:142px; }
+.hero-unit.ally-unit .unit-body.hero-glyph { left:24px;bottom:26px;width:102px;height:102px;font-size:56px; }
+.hero-unit.ally-unit .unit-name { top:3px;font-size:9px; }
+.hero-unit.ally-unit .health { top:19px;width:76px;height:6px; }
+.hero-unit.ally-unit .hero-sword { width:82px;height:9px; }
+.hero-unit.ally-unit.defeated { opacity:.36;filter:grayscale(.85); }
 .hero-unit.dashing .hero-model { opacity:.82;filter:drop-shadow(0 0 14px rgba(213,241,161,.95)); }
 .health { width: 68px; height: 7px; margin: auto; background:#5b2d27; border:1px solid #32261e; }
 .health span { display:block;height:100%;width:100%;background:#78a85c;transition:width .2s; }
@@ -235,7 +257,11 @@ kbd { display:inline-grid;place-items:center;min-width:22px;height:22px;padding:
 .hero-card h3 { font-size:28px;margin:8px 0 2px; }
 .hero-card .skill-copy { color:#6b6248;line-height:1.8;font-size:13px; }
 .buy-button { margin-top:16px;width:100%; }
+.hero-actions { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px; }
+.hero-actions .buy-button,.hero-actions .party-toggle { min-height:40px;margin:0;padding:7px 8px;font-size:12px;letter-spacing:1px; }
+.hero-actions button:disabled { cursor:not-allowed;opacity:.58; }
 .hero-card.owned { border:2px solid var(--green); }
+.hero-card.in-party { border-color:#a94a38;box-shadow:inset 0 0 0 2px rgba(169,74,56,.14); }
 .modal { position:fixed;z-index:100;inset:0;display:none;place-items:center;background:rgba(35,32,24,.72); }
 .modal.open { display:grid; }
 .modal-card { width:min(420px,90vw);padding:26px;text-align:center;border:6px double #71623d;background:#efe4c4;box-shadow:0 20px 60px rgba(0,0,0,.35); }
@@ -250,6 +276,11 @@ kbd { display:inline-grid;place-items:center;min-width:22px;height:22px;padding:
   .topbar { height:auto;min-height:76px;flex-wrap:wrap;gap:8px;padding-bottom:10px; }
   .topbar-actions { gap:6px; }
   .audio-toggle { min-height:36px;padding:6px 8px;font-size:11px; }
+  .party-hud { top:6px;max-width:calc(100% - 8px); }
+  .party-switch-slots { gap:3px; }
+  .party-slot { width:88px;min-height:46px;padding:3px 4px; }
+  .party-slot strong { font-size:11px; }
+  .party-switch-status { font-size:9px; }
   .wallet { padding:8px 10px;gap:6px; }
   .battlefield { grid-template-columns:1fr;height:auto; }
   .campaign-card { display:none; }
@@ -258,6 +289,7 @@ kbd { display:inline-grid;place-items:center;min-width:22px;height:22px;padding:
   .brand h1 { font-size:18px;letter-spacing:2px; }
   .hero-cards { grid-template-columns:1fr; }
   .hero-card { grid-template-columns:120px 1fr; }
+  .hero-actions { grid-template-columns:1fr;gap:6px; }
   .hero-card .portrait { width:120px;height:180px; }
   .battle-screen { height:620px; }
   .arena { height:520px; }

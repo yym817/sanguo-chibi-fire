@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>三国：赤壁烽火</title>
-  <link rel="stylesheet" href="styles.css?v=audio-combat-1">
+  <link rel="stylesheet" href="styles.css?v=character-model-1">
 </head>
 <body>
   <main class="game-shell">
@@ -43,6 +43,7 @@
           <h3 id="selectedName">赵云</h3>
           <p id="selectedTitle">常山赵子龙</p>
           <div id="heroStats" class="hero-stats"></div>
+          <p id="partyRoster" class="party-roster"></p>
           <p class="level-hint">点击已解锁的关卡数字，立即出战</p>
         </aside>
       </div>
@@ -60,12 +61,17 @@
 
       <div class="arena" id="arena">
         <div class="mist"></div>
+        <div id="partyHud" class="party-hud" aria-label="出战小队">
+          <div id="partySwitchSlots" class="party-switch-slots"></div>
+          <span id="partySwitchStatus" class="party-switch-status"></span>
+        </div>
         <div class="hero-unit unit" id="heroUnit">
           <div class="health"><span id="heroHealth"></span></div>
           <div class="unit-name" id="heroUnitName">赵云</div>
           <div class="unit-body"><img class="hero-model" src="zhaoyun.svg" alt="赵云银甲持枪形象"></div>
           <span class="hero-sword" aria-hidden="true"><i></i></span>
         </div>
+        <div id="allyLayer"></div>
         <div id="enemyLayer"></div>
         <div id="effectsLayer" aria-hidden="true"></div>
         <div id="damageLayer"></div>
@@ -78,7 +84,7 @@
               <button type="button" data-move="d" aria-label="向右移动">→</button>
             </div>
           </div>
-          <div class="key-help"><kbd>W</kbd><kbd>S</kbd> 上下　<kbd>A</kbd><kbd>D</kbd> 左右<br>鼠标左键 普攻　<kbd>Q</kbd> 主技　<kbd>E</kbd> 小技　<kbd>Space</kbd> 闪避</div>
+          <div class="key-help"><kbd>W</kbd><kbd>S</kbd> 上下　<kbd>A</kbd><kbd>D</kbd> 左右<br>鼠标左键 普攻　<kbd>Q</kbd> 主技　<kbd>E</kbd> 小技　<kbd>Space</kbd> 闪避<br><kbd>1</kbd>–<kbd>3</kbd> 切换武将（5秒冷却）</div>
           <div class="action-buttons">
             <button id="attackButton" class="action-button attack" type="button" aria-label="鼠标左键普攻">
               <strong>左键</strong><span>普攻</span>
@@ -102,6 +108,7 @@
         <div>
           <span class="eyebrow">武将府</span>
           <h2>招募英杰</h2>
+          <p id="heroPartyCount" class="party-count"></p>
         </div>
         <button id="closeHeroes" class="ink-button">返回地图</button>
       </div>
@@ -122,6 +129,6 @@
     </div>
   </main>
 
-  <script src="game.js?v=audio-combat-1"></script>
+  <script src="game.js?v=character-model-1"></script>
 </body>
 </html>
