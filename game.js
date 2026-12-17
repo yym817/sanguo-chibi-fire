@@ -1,6 +1,9 @@
 const heroes = [
-  { id:"zhaoyun", name:"赵云", title:"常山赵子龙", char:"赵", price:0, hp:220, attack:24, speed:1.18, skill:"龙胆突刺", skillDesc:"挺枪冲阵，对一名敌人造成 2.2 倍伤害。", skillDamage:2.2, skillCd:8, minorSkill:"回马枪", minorSkillDesc:"迅速回身刺击，对近处敌人造成 1.15 倍伤害。", minorSkillDamage:1.15, minorSkillCd:5 },
-  { id:"zhugeliang", name:"诸葛亮", title:"卧龙先生", char:"亮", price:900, hp:170, attack:33, speed:1.02, skill:"八阵流火", skillDesc:"以火阵横扫战场，对所有敌人造成重创。", skillDamage:1.8, skillCd:10, minorSkill:"羽扇风刃", minorSkillDesc:"挥扇凝风，对近处一名敌人造成 1.25 倍伤害。", minorSkillDamage:1.25, minorSkillCd:6 }
+  { id:"zhaoyun", name:"赵云", title:"常山赵子龙", char:"赵", price:0, hp:220, attack:24, speed:1.18, skill:"龙胆突刺", skillDesc:"挺枪冲阵，对一名敌人造成 2.2 倍伤害。", skillMode:"single", skillDamage:2.2, skillCd:8, minorSkill:"回马枪", minorSkillDesc:"迅速回身刺击，对近处敌人造成 1.15 倍伤害。", minorSkillDamage:1.15, minorRange:24, minorSkillCd:5 },
+  { id:"zhugeliang", name:"诸葛亮", title:"卧龙先生", char:"亮", price:900, hp:170, attack:33, speed:1.02, skill:"八阵流火", skillDesc:"以火阵横扫战场，对所有敌人造成重创。", skillMode:"all", skillDamage:1.8, skillCd:10, minorSkill:"羽扇风刃", minorSkillDesc:"挥扇凝风，对近处一名敌人造成 1.25 倍伤害。", minorSkillDamage:1.25, minorRange:24, minorSkillCd:6 },
+  { id:"guanyu", name:"关羽", title:"美髯公", char:"关", price:550, hp:270, attack:30, speed:.96, skill:"青龙偃月", skillDesc:"挥动青龙刀横扫近处敌军，对范围内敌人造成 1.9 倍伤害。", skillMode:"sweep", skillRange:34, skillLane:100, skillDamage:1.9, skillCd:9, minorSkill:"拖刀斩", minorSkillDesc:"蓄势斩击近处敌人，造成 1.45 倍伤害。", minorSkillDamage:1.45, minorRange:30, minorSkillCd:5 },
+  { id:"zhangfei", name:"张飞", title:"燕人张翼德", char:"张", price:500, hp:300, attack:27, speed:.9, skill:"燕人怒喝", skillDesc:"怒喝震慑身边敌军，造成伤害并使其短暂停滞。", skillMode:"roar", skillRange:40, skillLane:115, stunDuration:1100, skillDamage:1.6, skillCd:10, minorSkill:"丈八突击", minorSkillDesc:"挺矛猛刺近处敌人，造成 1.4 倍伤害。", minorSkillDamage:1.4, minorRange:24, minorSkillCd:5 },
+  { id:"liubei", name:"刘备", title:"昭烈皇帝", char:"备", price:750, hp:245, attack:28, speed:1.04, skill:"仁德号令", skillDesc:"振奋军心，恢复自身 35% 最大生命。", skillMode:"heal", skillDamage:0, skillCd:12, minorSkill:"双股剑", minorSkillDesc:"双剑交错斩击近处敌人，造成 1.35 倍伤害。", minorSkillDamage:1.35, minorRange:28, minorSkillCd:5 }
 ];
 
 const levels = [
@@ -23,9 +26,13 @@ const levels = [
   { name:"武都阴平", place:"陇右", year:"229年", reward:400, enemies:8, boss:"郭淮" },
   { name:"祁山相持", place:"祁山", year:"231年", reward:420, enemies:9, boss:"司马懿" },
   { name:"五丈原", place:"渭水", year:"234年", reward:450, enemies:9, boss:"司马懿" },
-  { name:"剑阁拒魏", place:"剑阁", year:"263年", reward:500, enemies:9, boss:"钟会" }
+  { name:"剑阁拒魏", place:"剑阁", year:"263年", reward:500, enemies:9, boss:"钟会" },
+  { name:"绵竹鏖战", place:"绵竹", year:"263年", reward:520, enemies:9, boss:"邓艾" },
+  { name:"钟会之乱", place:"成都", year:"264年", reward:540, enemies:9, boss:"钟会" },
+  { name:"永安固守", place:"永安", year:"264年", reward:560, enemies:10, boss:"吴军先锋" },
+  { name:"晋吴决战", place:"建业", year:"280年", reward:600, enemies:10, boss:"孙皓" }
 ];
-const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十"];
+const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四"];
 
 const gears = [
   { name:"青钢长枪", bonus:3, type:"武器" },
@@ -86,6 +93,7 @@ function renderMap() {
 function updateSelectedCard() {
   const h = selectedHero();
   $("selectedPortrait").textContent = h.char;
+  $("selectedPortrait").dataset.hero = h.id;
   $("selectedName").textContent = h.name;
   $("selectedTitle").textContent = h.title;
   $("heroStats").innerHTML = [
@@ -105,7 +113,7 @@ function renderHeroes() {
         <div class="stat"><span>技能</span><div class="stat-bar"><i style="width:${h.speed/1.18*100}%"></i></div><strong>${h.speed}</strong></div>
       </div>`;
     return `<article class="hero-card ${owned?"owned":""}">
-      <div class="portrait">${h.char}</div>
+      <div class="portrait" data-hero="${h.id}">${h.char}</div>
       <div>
         <span class="eyebrow">${owned?"已招募":"未招募"}</span>
         <h3>${h.name}</h3>
@@ -146,10 +154,13 @@ function startBattle() {
   $("skillButton").title=`${h.skill}・冷却 ${h.skillCd} 秒`;
   $("minorSkillButton").title=`${h.minorSkill}・冷却 ${h.minorSkillCd} 秒`;
   const heroBody=$("heroUnit").querySelector(".unit-body");
+  heroBody.classList.toggle("hero-glyph",h.id!=="zhaoyun");
+  heroBody.dataset.hero=h.id;
   if(h.id==="zhaoyun")heroBody.innerHTML=`<img class="hero-model" src="${sprites.zhaoyun}" alt="赵云骑白马、银甲持枪原创人物模型">`;
-  else heroBody.textContent=h.char;
+  else heroBody.innerHTML=`<span class="hero-glyph-mark">${h.char}</span>`;
   $("heroUnit").style.left = heroX+"%";
   $("heroUnit").style.bottom = heroY+"px";
+  $("heroUnit").classList.remove("facing-left");
   updateHeroHealth();
   createEnemies(sprites);
   battleRunning=true;
@@ -190,6 +201,7 @@ function createEnemies(sprites) {
       boss,strong:!boss&&i%3===0,
       nextAttackAt:Date.now()+700+i*320,
       windupUntil:0,
+      stunnedUntil:0,
       orbitX:Math.cos(i/level.enemies*Math.PI*2)*12,
       laneOffset:Math.sin(i/level.enemies*Math.PI*2)*60
     });
@@ -209,9 +221,13 @@ function gameLoop(){
   const h=selectedHero();
   const frameScale=delta/16.67;
   if(now<dashUntil){
+    if(dashX<0)$("heroUnit").classList.add("facing-left");
+    else if(dashX>0)$("heroUnit").classList.remove("facing-left");
     heroX=Math.max(3,Math.min(90,heroX+dashX*.045*delta));
     heroY+=dashY*.45*delta;
   }else{
+    if(keys.a&&!keys.d)$("heroUnit").classList.add("facing-left");
+    else if(keys.d&&!keys.a)$("heroUnit").classList.remove("facing-left");
     if(keys.a)heroX=Math.max(3,heroX-h.speed*.42*frameScale);
     if(keys.d)heroX=Math.min(90,heroX+h.speed*.42*frameScale);
     if(keys.w)heroY+=h.speed*1.8*frameScale;
@@ -232,6 +248,15 @@ function gameLoop(){
 }
 
 function updateEnemy(enemy,now,delta){
+  if(enemy.stunnedUntil>now){
+    enemy.el.classList.add("stunned");
+    if(enemy.windupUntil){
+      enemy.windupUntil=0;
+      enemy.el.classList.remove("winding-up");
+    }
+    return;
+  }
+  enemy.el.classList.remove("stunned");
   const dx=heroX-enemy.x;
   const targetY=Math.max(68,Math.min($("arena").clientHeight*.42,heroY+enemy.laneOffset));
   const lane=enemy.y-targetY;
@@ -299,7 +324,7 @@ function attack(){
   attackReadyAt=Date.now()+280;
   const h=selectedHero();
   const result=nearestEnemy();
-  playHeroAttack("thrusting");
+  playHeroAttack("swinging");
   const target=result && result.distance<16 ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target){
@@ -310,15 +335,37 @@ function attack(){
 function mainSkill(){
   if(!battleRunning||Date.now()<mainSkillReadyAt)return;
   const h=selectedHero();
+  if(h.skillMode==="heal"&&heroHp>=h.hp){
+    showDamageNumber("气血充盈",heroX+5,heroY+158,"heal");
+    return;
+  }
   mainSkillReadyAt=Date.now()+h.skillCd*1000;
-  playHeroAttack("skill-thrust");
+  playHeroAttack(h.id==="guanyu"?"swinging":"skill-thrust");
   pulseArena();
-  if(h.id==="zhaoyun"){
+  if(h.skillMode==="single"){
     const result=nearestEnemy();
     spawnSlashEffect(result?result.enemy:null,"special");
     if(result){damageEnemy(result.enemy,h.attack*h.skillDamage,"main");}
-  }else{
+  }else if(h.skillMode==="all"){
     enemies.forEach(e=>{if(e.alive){spawnSkillRing(e);damageEnemy(e,h.attack*h.skillDamage,"main");}});
+  }else if(h.skillMode==="sweep"||h.skillMode==="roar"){
+    const now=Date.now();
+    enemies.forEach(e=>{
+      if(!e.alive||Math.abs(e.x-heroX)>h.skillRange||Math.abs(e.y-heroY)>h.skillLane)return;
+      spawnSlashEffect(e,h.skillMode==="sweep"?"special":"quick");
+      if(h.skillMode==="roar"){
+        spawnSkillRing(e);
+        e.stunnedUntil=now+h.stunDuration;
+        e.el.classList.add("stunned");
+        showDamageNumber("震慑",e.x,e.y+178,"dodge");
+      }
+      damageEnemy(e,h.attack*h.skillDamage,"main");
+    });
+  }else if(h.skillMode==="heal"){
+    const healed=Math.min(h.hp-heroHp,Math.round(h.hp*.35));
+    heroHp+=healed;
+    updateHeroHealth();
+    showDamageNumber("+"+healed,heroX+5,heroY+158,"heal");
   }
 }
 
@@ -326,9 +373,9 @@ function minorSkill(){
   if(!battleRunning||Date.now()<minorSkillReadyAt)return;
   const h=selectedHero();
   minorSkillReadyAt=Date.now()+h.minorSkillCd*1000;
-  playHeroAttack("thrusting");
+  playHeroAttack("swinging");
   const result=nearestEnemy();
-  const target=result && result.distance<24 ? result.enemy : null;
+  const target=result && result.distance<(h.minorRange||24) ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target)damageEnemy(target,h.attack*h.minorSkillDamage,"minor");
 }
@@ -380,10 +427,10 @@ function renderAbilityCooldowns(){
 
 function playHeroAttack(animationClass){
   const hero=$("heroUnit");
-  hero.classList.remove("thrusting","skill-thrust");
+  hero.classList.remove("swinging","thrusting","skill-thrust");
   void hero.offsetWidth;
   hero.classList.add(animationClass);
-  setTimeout(()=>hero.classList.remove(animationClass),animationClass==="skill-thrust"?420:260);
+  setTimeout(()=>hero.classList.remove(animationClass),animationClass==="skill-thrust"?420:320);
 }
 
 function playHeroHurt(){
@@ -405,6 +452,7 @@ function pulseArena(){
 function spawnSlashEffect(enemy,variant){
   const effect=document.createElement("div");
   effect.className=`battle-effect slash-effect ${variant==="special"?"special":"quick"}`;
+  if(enemy&&enemy.x<heroX)effect.classList.add("facing-left");
   effect.style.left=`${enemy?enemy.x:Math.min(heroX+12,92)}%`;
   effect.style.bottom=`${(enemy?enemy.y:heroY)+112}px`;
   $("effectsLayer").appendChild(effect);

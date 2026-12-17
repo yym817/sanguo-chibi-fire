@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>三国：赤壁烽火</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=hero-expansion-1">
 </head>
 <body>
   <main class="game-shell">
@@ -27,7 +27,7 @@
       <div class="map-heading">
         <div>
           <span class="eyebrow">征战地图</span>
-          <h2>三国二十关</h2>
+          <h2>三国二十四关</h2>
         </div>
         <button id="openHeroes" class="ink-button">武将营帐</button>
       </div>
@@ -61,6 +61,7 @@
           <div class="health"><span id="heroHealth"></span></div>
           <div class="unit-name" id="heroUnitName">赵云</div>
           <div class="unit-body"><img class="hero-model" src="zhaoyun.svg" alt="赵云银甲持枪形象"></div>
+          <span class="hero-sword" aria-hidden="true"><i></i></span>
         </div>
         <div id="enemyLayer"></div>
         <div id="effectsLayer" aria-hidden="true"></div>
@@ -118,6 +119,6 @@
     </div>
   </main>
 
-  <script src="game.js?v=fff8256"></script>
+  <script src="game.js?v=hero-expansion-1"></script>
 </body>
 </html>
