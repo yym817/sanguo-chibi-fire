@@ -76,6 +76,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .campaign-card h3 { margin: 8px 0 2px; font-size: 24px; }
 .campaign-card p { margin: 0 0 14px; color: #74694d; font-size: 12px; }
+.campaign-card .level-hint { margin-top: 20px; padding: 10px 6px; border-top: 1px solid #a29467; color: #5d553f; line-height: 1.8; }
 .hero-stats { text-align: left; display: grid; gap: 7px; margin: 12px 0 18px; }
 .stat { display: grid; grid-template-columns: 38px 1fr 32px; align-items: center; font-size: 12px; }
 .stat-bar { height: 7px; background: #b9aa80; }
@@ -211,11 +212,6 @@ kbd { display:inline-grid;place-items:center;min-width:22px;height:22px;padding:
 .loot-box { border-top:1px solid #b2a270;border-bottom:1px solid #b2a270;padding:14px;margin-bottom:18px; }
 .modal-actions { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
 .modal-actions .primary-button { width:auto; }
-.briefing-card { width:min(600px,92vw);text-align:left;padding:30px 34px; }
-.briefing-card h2 { font-size:28px;letter-spacing:3px;margin:12px 0 16px; }
-.briefing-story { color:#393426;line-height:2;font-size:15px; }
-.briefing-note { margin:18px 0 22px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(193,169,109,.18);color:#6b6045;font-size:12px;line-height:1.8; }
-.briefing-card .modal-actions { text-align:center; }
 @media (max-width: 760px) {
   .game-shell { padding:12px; }
   .battlefield { grid-template-columns:1fr;height:auto; }

@@ -73,7 +73,11 @@ function renderMap() {
     b.disabled = i > save.unlocked;
     b.title=`${level.name} · ${level.year} · ${level.place}`;
     b.innerHTML = `<div><strong>${i+1}</strong><span>${level.year}<br>${level.name}</span></div>`;
-    b.onclick = () => { currentLevel=i; updateSelectedCard(); };
+    b.onclick = () => {
+      if(i>save.unlocked)return;
+      currentLevel=i;
+      startBattle();
+    };
     map.appendChild(b);
   });
   updateSelectedCard();
@@ -89,8 +93,6 @@ function updateSelectedCard() {
     ["攻击", h.attack, h.attack/33*100],
     ["速度", (h.speed*100|0)+"%", h.speed/1.18*100]
   ].map(s => `<div class="stat"><span>${s[0]}</span><div class="stat-bar"><i style="width:${Math.min(s[2],100)}%"></i></div><strong>${typeof s[1]==="number" ? s[1] : s[1]}</strong></div>`).join("");
-  const level = levels[currentLevel];
-  $("startLevel").textContent = `挑战「${level.name}」`;
 }
 
 function renderHeroes() {
@@ -131,8 +133,6 @@ function chooseHero(id) {
 
 function startBattle() {
   const sprites = spriteFiles;
-  $("briefingModal").classList.remove("open");
-  $("briefingModal").setAttribute("aria-hidden","true");
   showScreen("battleScreen");
   const h = selectedHero(), level = levels[currentLevel];
   heroX = 12; heroY = 78; heroHp = h.hp;
@@ -470,18 +470,6 @@ function finishBattle(won){
 
 $("openHeroes").onclick=()=>{renderHeroes();showScreen("heroScreen");};
 $("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");};
-$("startLevel").onclick=()=>{
-  const level=levels[currentLevel];
-  if(currentLevel===0){
-    $("briefingTitle").textContent=level.name+"：当阳追击";
-    $("briefingStory").textContent=level.story;
-    $("briefingNote").textContent=level.historyNote;
-    $("briefingModal").classList.add("open");
-    $("briefingModal").setAttribute("aria-hidden","false");
-  }else startBattle();
-};
-$("briefingBack").onclick=()=>{$("briefingModal").classList.remove("open");$("briefingModal").setAttribute("aria-hidden","true");};
-$("briefingStart").onclick=startBattle;
 $("leaveBattle").onclick=()=>{$("resultModal").classList.remove("open");battleRunning=false;renderMap();showScreen("mapScreen");};
 $("attackButton").onclick=attack;
 $("skillButton").onclick=mainSkill;
