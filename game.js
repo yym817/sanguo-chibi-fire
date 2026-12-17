@@ -71,7 +71,7 @@ let mainSkillReadyAt = 0, minorSkillReadyAt = 0, attackReadyAt = 0, lastFrameAt 
 let dashReadyAt = 0, dashUntil = 0, dashX = 0, dashY = 0;
 let partyActors = [], partySwitchReadyAt = 0;
 let soundEnabled = save.soundEnabled !== false, audioContext = null, masterGain = null, musicGain = null, effectsGain = null;
-let musicTimer = 0, lastHitSoundAt = 0;
+let musicTimer = 0, lastHitSoundAt = 0, musicNoiseBuffer = null, musicPhraseIndex = 0;
 const musicNodes = new Set();
 
 const $ = id => document.getElementById(id);
@@ -351,7 +351,7 @@ function renderAudioToggle() {
     button.disabled = true;
     button.title = "此浏览器不支持网页音频";
   }
-  button.textContent = soundEnabled ? "♫ 声音开启" : "♫ 声音关闭";
+  button.textContent = soundEnabled ? "♫ 战乐开启" : "♫ 战乐关闭";
   button.classList.toggle("muted", !soundEnabled);
   button.setAttribute("aria-pressed", String(soundEnabled));
 }
@@ -367,6 +367,10 @@ function createAudioContext() {
   masterGain = audioContext.createGain();
   musicGain = audioContext.createGain();
   effectsGain = audioContext.createGain();
+  const noiseLength = Math.floor(audioContext.sampleRate * .35);
+  musicNoiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+  const noiseChannel = musicNoiseBuffer.getChannelData(0);
+  for (let i = 0; i < noiseLength; i++) noiseChannel[i] = (Math.random() * 2 - 1) * (1 - i / noiseLength);
   masterGain.gain.value = soundEnabled ? .72 : 0;
   musicGain.gain.value = .52;
   effectsGain.gain.value = .8;
@@ -390,19 +394,133 @@ function addMusicTone(frequency, start, duration, volume, type) {
   oscillator.start(start);
   oscillator.stop(start + duration + .04);
 }
+function addMusicHorn(frequency, start, duration, volume) {
+  const filter = audioContext.createBiquadFilter();
+  const envelope = audioContext.createGain();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(780, start);
+  filter.frequency.linearRampToValueAtTime(1250, start + .12);
+  filter.frequency.linearRampToValueAtTime(680, start + duration);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.linearRampToValueAtTime(volume, start + .09);
+  envelope.gain.setValueAtTime(volume * .78, start + duration * .72);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  filter.connect(envelope);
+  envelope.connect(musicGain);
+  [0, -7].forEach(detune => {
+    const oscillator = audioContext.createOscillator();
+    oscillator.type = "sawtooth";
+    oscillator.frequency.setValueAtTime(frequency, start);
+    oscillator.detune.setValueAtTime(detune, start);
+    oscillator.connect(filter);
+    oscillator.onended = () => musicNodes.delete(oscillator);
+    musicNodes.add(oscillator);
+    oscillator.start(start);
+    oscillator.stop(start + duration + .04);
+  });
+}
+function addWarDrum(start, accent) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(accent ? 105 : 76, start);
+  oscillator.frequency.exponentialRampToValueAtTime(accent ? 42 : 38, start + .24);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(accent ? .2 : .105, start + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + .3);
+  oscillator.connect(envelope);
+  envelope.connect(musicGain);
+  oscillator.onended = () => musicNodes.delete(oscillator);
+  musicNodes.add(oscillator);
+  oscillator.start(start);
+  oscillator.stop(start + .34);
+
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const noiseEnvelope = audioContext.createGain();
+  noise.buffer = musicNoiseBuffer;
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(accent ? 420 : 260, start);
+  noiseEnvelope.gain.setValueAtTime(.0001, start);
+  noiseEnvelope.gain.exponentialRampToValueAtTime(accent ? .065 : .032, start + .008);
+  noiseEnvelope.gain.exponentialRampToValueAtTime(.0001, start + .17);
+  noise.connect(filter);
+  filter.connect(noiseEnvelope);
+  noiseEnvelope.connect(musicGain);
+  noise.onended = () => musicNodes.delete(noise);
+  musicNodes.add(noise);
+  noise.start(start);
+  noise.stop(start + .2);
+}
+function addWarSnare(start, accent) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(accent ? 205 : 170, start);
+  oscillator.frequency.exponentialRampToValueAtTime(92, start + .13);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(accent ? .09 : .055, start + .006);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + .18);
+  oscillator.connect(envelope);
+  envelope.connect(musicGain);
+  oscillator.onended = () => musicNodes.delete(oscillator);
+  musicNodes.add(oscillator);
+  oscillator.start(start);
+  oscillator.stop(start + .2);
+
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const noiseEnvelope = audioContext.createGain();
+  noise.buffer = musicNoiseBuffer;
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(accent ? 1250 : 980, start);
+  filter.Q.setValueAtTime(.7, start);
+  noiseEnvelope.gain.setValueAtTime(.0001, start);
+  noiseEnvelope.gain.exponentialRampToValueAtTime(accent ? .075 : .048, start + .004);
+  noiseEnvelope.gain.exponentialRampToValueAtTime(.0001, start + .14);
+  noise.connect(filter);
+  filter.connect(noiseEnvelope);
+  noiseEnvelope.connect(musicGain);
+  noise.onended = () => musicNodes.delete(noise);
+  musicNodes.add(noise);
+  noise.start(start);
+  noise.stop(start + .17);
+}
+function addWarGong(start) {
+  [[196, .032], [293.66, .018], [392, .01], [587.33, .006]].forEach(([frequency, volume]) => {
+    addMusicTone(frequency, start, 2.2, volume, "sine");
+  });
+}
 function scheduleMusicPhrase() {
   if (!soundEnabled || !audioContext) return;
   const start = audioContext.currentTime + .08;
-  const phraseSeconds = 4.7;
-  addMusicTone(73.42, start, phraseSeconds, .035, "sine");
-  addMusicTone(110, start, phraseSeconds, .014, "triangle");
-  const melody = [293.66, 392, 440, 523.25, 440, 392, 349.23, 293.66];
-  const beats = [0, .48, .98, 1.48, 2.12, 2.62, 3.12, 3.62];
-  melody.forEach((note, i) => {
-    const at = start + beats[i];
-    addMusicTone(note, at, .5, .038, "triangle");
-    if (i === 0 || i === 4) addMusicTone(note * 2, at + .015, .24, .009, "sine");
+  const beat = .625;
+  const phraseSeconds = beat * 16;
+  const bassRoots = [73.42, 65.41, 58.27, 55];
+  const chordRoots = [146.83, 130.81, 116.54, 110];
+  for (let bar = 0; bar < 4; bar++) {
+    const barStart = start + bar * beat * 4;
+    const root = chordRoots[bar];
+    addMusicHorn(root, barStart, 1.8, .018);
+    addMusicHorn(root * 1.5, barStart, 1.65, .014);
+    for (let count = 0; count < 4; count++) {
+      const at = barStart + count * beat;
+      addMusicTone(bassRoots[bar] * (count % 2 ? 1.5 : 1), at, .43, .052, "triangle");
+      addWarDrum(at, count === 0 || count === 2);
+      if (count === 1 || count === 3) addWarSnare(at, count === 3);
+    }
+  }
+  const melody = [
+    [0, 587.33, .46], [.75, 440, .29], [1.5, 523.25, .36], [2, 587.33, .48], [3, 523.25, .3],
+    [4, 698.46, .45], [5, 587.33, .32], [6, 523.25, .38], [7, 440, .38],
+    [8, 392, .36], [9, 440, .32], [10, 523.25, .38], [11, 587.33, .48],
+    [12, 523.25, .34], [13, 440, .34], [14, 392, .38], [15, 587.33, .62]
+  ];
+  melody.forEach(([position, note, volume]) => {
+    addMusicHorn(note, start + position * beat, position === 15 ? .58 : .43, volume * .075);
   });
+  if (musicPhraseIndex % 2 === 0) addWarGong(start);
+  musicPhraseIndex++;
   musicTimer = window.setTimeout(() => {
     musicTimer = 0;
     scheduleMusicPhrase();
