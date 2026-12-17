@@ -432,7 +432,6 @@ function togglePartyMember(id) {
 function startBattle() {
   const sprites = spriteFiles;
   showScreen("battleScreen");
-  window.Sanguo3D.resize();
   const party = normalizeParty();
   battlePaused = false;
   battlePausedAt = null;
@@ -673,34 +672,7 @@ function gameLoop(){
     if(!e.alive)return;
     updateEnemy(e,now,delta);
   });
-  render3DScene(now);
   battleFrameId=requestAnimationFrame(gameLoop);
-}
-
-function render3DScene(now) {
-  const actors = partyActors.filter(actor => actor.hp > 0).map(actor => {
-    const active = actor.hero.id === save.selected;
-    const element = active ? $("heroUnit") : actor.el;
-    return {
-      heroId: actor.hero.id,
-      kind: active ? "player" : "ally",
-      x: active ? heroX : actor.x,
-      y: active ? heroY : actor.y,
-      facingLeft: Boolean(element && element.classList.contains("facing-left")),
-      moving: Boolean(element && element.classList.contains("walking")),
-      attacking: Boolean(element && (element.classList.contains("swinging") || element.classList.contains("skill-thrust")))
-    };
-  });
-  const livingEnemies = enemies.filter(enemy => enemy.alive).map(enemy => ({
-    x: enemy.x,
-    y: enemy.y,
-    boss: enemy.boss,
-    role: enemy.role,
-    strong: enemy.strong,
-    moving: true,
-    attacking: enemy.windupUntil > now
-  }));
-  window.Sanguo3D.render(actors, livingEnemies, now);
 }
 
 function syncActivePartyActor() {
@@ -1186,19 +1158,5 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener("blur",()=>{keys={};});
 
-try {
-  if (window.Sanguo3D.initialize($("arena"))) {
-    window.Sanguo3D.configureToggle($("sceneMode"));
-  } else {
-    $("sceneMode").disabled = true;
-    $("sceneMode").textContent = "2D 模式";
-    $("sceneMode").title = "此浏览器不支持 WebGL，已使用 2D 战场";
-  }
-} catch (error) {
-  console.error("3D battlefield initialization failed.", error);
-  $("sceneMode").disabled = true;
-  $("sceneMode").textContent = "2D 模式";
-  $("sceneMode").title = "3D 初始化失败，已使用 2D 战场";
-}
 renderAudioToggle();
 renderMap();
