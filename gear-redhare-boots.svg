@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" role="img">
+  <title>赤兔云靴</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="72%">
+      <stop stop-color="#f8e9c9"/>
+      <stop offset="1" stop-color="#bca987"/>
+    </radialGradient>
+    <linearGradient id="leather" x2=".9" y2="1">
+      <stop stop-color="#bd6540"/>
+      <stop offset=".55" stop-color="#873c2e"/>
+      <stop offset="1" stop-color="#4f3027"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="174" rx="18" fill="url(#bg)" stroke="#877548" stroke-width="3"/>
+  <circle cx="128" cy="88" r="67" fill="#b5774e" opacity=".17"/>
+  <ellipse cx="130" cy="150" rx="81" ry="9" fill="#594933" opacity=".2"/>
+  <path d="M59 45h45l-4 55q-1 14 17 20l22 10q8 4 5 13H46q-9-5-1-15l13-17z" fill="url(#leather)" stroke="#4e3028" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M151 38h45l-6 63q-1 14 16 21l18 9q8 5 3 13h-94q-8-5 0-15l14-17z" fill="url(#leather)" stroke="#4e3028" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M59 56h43m-47 8h43m53-18h43m-46 8h43" stroke="#e2c47a" stroke-width="4"/>
+  <path d="m62 104 31 7-8 12-29-8m102-5 31 7-8 12-29-8" fill="#bd9148" stroke="#72552d" stroke-width="2"/>
+  <path d="M50 132q10-12 20 0t21 0q11-12 22 0m35 0q10-12 20 0t21 0q11-12 22 0" fill="none" stroke="#ead69e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M55 140h85m-4 0h83" stroke="#292823" stroke-width="6" stroke-linecap="round"/>
+  <path d="m80 72 8 7-8 7-8-7zm91-5 8 7-8 7-8-7z" fill="#e9d18c" stroke="#765633" stroke-width="2"/>
+</svg>

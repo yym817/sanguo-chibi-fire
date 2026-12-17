@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" role="img">
+  <title>丈八蛇矛</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="72%">
+      <stop stop-color="#f5e8cb"/>
+      <stop offset="1" stop-color="#b8aa87"/>
+    </radialGradient>
+    <linearGradient id="steel" x2="1" y2=".2">
+      <stop stop-color="#f7f1dc"/>
+      <stop offset=".5" stop-color="#79919a"/>
+      <stop offset="1" stop-color="#394e58"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="174" rx="18" fill="url(#bg)" stroke="#877548" stroke-width="3"/>
+  <circle cx="128" cy="88" r="67" fill="#647b7a" opacity=".2"/>
+  <ellipse cx="130" cy="150" rx="80" ry="9" fill="#594933" opacity=".2"/>
+  <path d="M42 148 210 35" fill="none" stroke="#382d27" stroke-width="13" stroke-linecap="round"/>
+  <path d="M43 145 207 37" fill="none" stroke="#8a6034" stroke-width="7" stroke-linecap="round"/>
+  <path d="M175 59q-11-11 1-23t24-11q-5 15-17 20 15-1 29-19 8 23-7 37-13 12-30 4l-9 8" fill="url(#steel)" stroke="#34464c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m192 51 24-22q-5 17-18 28" fill="#edf0df" opacity=".85"/>
+  <path d="M174 63q-8 10-1 21t-5 16" fill="none" stroke="#a53429" stroke-width="7" stroke-linecap="round"/>
+  <path d="m172 83-15 12 16 3m-15-3-10 14 17-8" fill="#bd3b2e" stroke="#70271f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m82 121 8 11m11-18 8 11m11-18 8 11m11-18 8 11" stroke="#e0c47a" stroke-width="3"/>
+  <path d="M215 24q9 3 10 11" fill="none" stroke="#fff4cc" stroke-width="3"/>
+</svg>

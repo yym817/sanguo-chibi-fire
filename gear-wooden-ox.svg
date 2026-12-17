@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" role="img">
+  <title>诸葛木牛</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop stop-color="#f4edcf"/>
+      <stop offset="1" stop-color="#bcb08b"/>
+    </radialGradient>
+    <linearGradient id="wood" x2=".8" y2="1">
+      <stop stop-color="#c99655"/>
+      <stop offset=".55" stop-color="#8d6035"/>
+      <stop offset="1" stop-color="#59422c"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="174" rx="18" fill="url(#bg)" stroke="#877548" stroke-width="3"/>
+  <circle cx="128" cy="88" r="67" fill="#8f8c68" opacity=".18"/>
+  <ellipse cx="132" cy="151" rx="78" ry="9" fill="#594933" opacity=".2"/>
+  <path d="m61 73 35-20 62 3 31 21-5 42-32 19-64-4-31-22z" fill="url(#wood)" stroke="#503c2a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m95 55 5-23 42 2 17 23m-64 4 44 2 28-5" fill="none" stroke="#dfc17a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m76 76 24-15 20 3-5 28-30 7zm68-10 24 6 8 29-28-3z" fill="#d7bf8b" stroke="#62492e" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m106 97 12 8 14-4 8 17-11 13h-31l-7-13z" fill="#776044" stroke="#45392c" stroke-width="3"/>
+  <path d="m60 93-20 19 17 2 17-12m119-16 20-12-3 23-17 7" fill="none" stroke="#69492f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="83" cy="137" r="16" fill="#59402a" stroke="#dfc17a" stroke-width="4"/>
+  <circle cx="174" cy="139" r="16" fill="#59402a" stroke="#dfc17a" stroke-width="4"/>
+  <circle cx="83" cy="137" r="5" fill="#d5b56d"/>
+  <circle cx="174" cy="139" r="5" fill="#d5b56d"/>
+  <path d="M79 121v32m-12-16h32m59 0h32m-16-16v32" stroke="#dfc17a" stroke-width="2"/>
+  <path d="M119 67q12-12 25 0" fill="none" stroke="#9e342b" stroke-width="5" stroke-linecap="round"/>
+</svg>

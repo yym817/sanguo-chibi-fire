@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" role="img">
+  <title>军备图鉴</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="72%">
+      <stop stop-color="#f5edcf"/>
+      <stop offset="1" stop-color="#c1b48d"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="174" rx="18" fill="url(#bg)" stroke="#877548" stroke-width="3"/>
+  <path d="m128 40 14 17 22-4 4 22 17 14-14 17 4 22-22 4-14 17-17-14-22 4-4-22-17-14 14-17-4-22 22-4z" fill="#81724c" stroke="#554831" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="128" cy="101" r="22" fill="#e6d5a7" stroke="#554831" stroke-width="5"/>
+  <circle cx="128" cy="101" r="7" fill="#a23b30"/>
+</svg>

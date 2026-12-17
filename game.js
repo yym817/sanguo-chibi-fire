@@ -43,12 +43,13 @@ const levels = [
 const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四","第二十五","第二十六","第二十七","第二十八","第二十九","第三十","第三十一","第三十二"];
 
 const gears = [
-  { name:"青钢长枪", bonus:3, type:"武器" },
-  { name:"白羽战袍", bonus:4, type:"护甲" },
-  { name:"赤兔云靴", bonus:2, type:"鞋具" },
-  { name:"丈八蛇矛", bonus:7, type:"武器" },
-  { name:"诸葛木牛", bonus:5, type:"器械" }
+  { name:"青钢长枪", bonus:3, type:"武器", image:"gear-qinggang-spear.svg" },
+  { name:"白羽战袍", bonus:4, type:"护甲", image:"gear-white-feather-armor.svg" },
+  { name:"赤兔云靴", bonus:2, type:"鞋具", image:"gear-redhare-boots.svg" },
+  { name:"丈八蛇矛", bonus:7, type:"武器", image:"gear-serpent-spear.svg" },
+  { name:"诸葛木牛", bonus:5, type:"器械", image:"gear-wooden-ox.svg" }
 ];
+const gearImages = Object.fromEntries(gears.map(gear => [gear.name, gear.image]));
 
 const spriteFiles = {
   zhaoyun:"zhaoyun.svg",
@@ -62,8 +63,10 @@ const spriteFiles = {
 let save = JSON.parse(localStorage.getItem("sanguoSave") || "null") || {
   gold: 160, selected:"zhaoyun", owned:["zhaoyun"], unlocked:0, completed:[], equipment:[]
 };
+if (!Array.isArray(save.equipment)) save.equipment = [];
 let currentLevel = 0, heroX = 12, heroY = 78, heroHp = 220, enemies = [], battleRunning = false, keys = {};
 let battlePaused = false, battlePausedAt = null, battleTimeOffset = 0, battleFrameId = 0, battleFinishPending = false;
+let battleCountdownActive = false, battleCountdownTimer = 0;
 let mainSkillReadyAt = 0, minorSkillReadyAt = 0, attackReadyAt = 0, lastFrameAt = 0;
 let dashReadyAt = 0, dashUntil = 0, dashX = 0, dashY = 0;
 let partyActors = [], partySwitchReadyAt = 0;
@@ -74,9 +77,187 @@ const musicNodes = new Set();
 const $ = id => document.getElementById(id);
 
 function persist() { localStorage.setItem("sanguoSave", JSON.stringify(save)); }
+let equipmentMigrationNeeded = false;
+save.equipment.forEach((item, index) => {
+  if (!item || typeof item !== "object") return;
+  if (typeof item.id !== "string" || !item.id) {
+    item.id = `gear-${index + 1}-${item.level || index + 1}`;
+    equipmentMigrationNeeded = true;
+  }
+  if (typeof item.equipped !== "boolean") {
+    item.equipped = true;
+    equipmentMigrationNeeded = true;
+  }
+});
+if (equipmentMigrationNeeded) persist();
+function gearTotals() {
+  const totals = { weapon:0, armor:0, shoes:0, device:0 };
+  save.equipment.forEach(item => {
+    if (!item || item.equipped === false || !Number.isFinite(Number(item.bonus))) return;
+    const key = item.type === "武器" ? "weapon"
+      : item.type === "护甲" ? "armor"
+      : item.type === "鞋具" ? "shoes"
+      : item.type === "器械" ? "device" : null;
+    if (key) totals[key] += Number(item.bonus);
+  });
+  return totals;
+}
+function combatStats(hero) {
+  const gear = gearTotals();
+  return {
+    maxHp: hero.hp + gear.armor * 3,
+    attack: hero.attack + gear.weapon * .65,
+    speed: hero.speed * (1 + gear.shoes * .012),
+    skillDamage: 1 + gear.device * .02,
+    cooldownFactor: Math.max(.7, 1 - gear.device * .008),
+    damageReduction: Math.min(.3, gear.armor * .004)
+  };
+}
+function skillCooldownMs(hero, minor) {
+  return hero[minor ? "minorSkillCd" : "skillCd"] * combatStats(hero).cooldownFactor * 1000;
+}
+function gearEffect(gear) {
+  if (gear.type === "武器") return `攻击 +${(gear.bonus * .65).toFixed(1)}`;
+  if (gear.type === "护甲") return `生命上限 +${gear.bonus * 3}，受到伤害 -${(gear.bonus * .4).toFixed(1)}%`;
+  if (gear.type === "鞋具") return `移动速度 +${(gear.bonus * 1.2).toFixed(1)}%`;
+  return `技能伤害 +${(gear.bonus * 2).toFixed(1)}%，技能冷却 -${(gear.bonus * .8).toFixed(1)}%`;
+}
+function gearImage(gear) {
+  return gear.image || gearImages[gear.name] || "gear-placeholder.svg";
+}
+function renderGearSummary() {
+  const totals = gearTotals();
+  const equippedCount = save.equipment.filter(item => item && item.equipped !== false).length;
+  const effects = [];
+  if (totals.weapon) effects.push(`攻击 +${(totals.weapon * .65).toFixed(1)}`);
+  if (totals.armor) effects.push(`生命 +${totals.armor * 3}`);
+  if (totals.shoes) effects.push(`速度 +${(totals.shoes * 1.2).toFixed(1)}%`);
+  if (totals.device) effects.push(`技能 +${(totals.device * 2).toFixed(1)}%`);
+  $("gearRoster").textContent = save.equipment.length
+    ? `已装备 ${equippedCount}/${save.equipment.length} 件${effects.length ? ` · ${effects.join(" · ")}` : " · 当前无属性加成"}`
+    : "军备尚未收集，首通关卡可获装备";
+}
+function renderEquipment() {
+  const items = save.equipment
+    .map((item, index) => ({ item, index }))
+    .filter(entry => entry.item && typeof entry.item === "object")
+    .sort((a, b) => (Number(b.item.level) || 0) - (Number(a.item.level) || 0) || b.index - a.index);
+  const equippedCount = items.filter(({ item }) => item.equipped !== false).length;
+  const totals = gearTotals();
+  const effects = [];
+  if (totals.weapon) effects.push(`攻击 +${(totals.weapon * .65).toFixed(1)}`);
+  if (totals.armor) effects.push(`生命上限 +${totals.armor * 3}`);
+  if (totals.armor) effects.push(`伤害减免 ${(totals.armor * .4).toFixed(1)}%`);
+  if (totals.shoes) effects.push(`移速 +${(totals.shoes * 1.2).toFixed(1)}%`);
+  if (totals.device) effects.push(`技能伤害 +${(totals.device * 2).toFixed(1)}%`);
+  if (totals.device) effects.push(`技能冷却 -${(totals.device * .8).toFixed(1)}%`);
+  $("equipmentCount").textContent = `已装备 ${equippedCount} / ${items.length} 件`;
+  $("equipmentBonuses").textContent = effects.length
+    ? `当前生效：${effects.join(" · ")}`
+    : "当前没有装备属性加成";
+  const list = $("equipmentList");
+  list.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "equipment-empty";
+    empty.textContent = "军备库尚空。首次通关战役即可获得装备。";
+    list.appendChild(empty);
+    return;
+  }
+  items.forEach(({ item }) => {
+    const card = document.createElement("article");
+    card.className = `equipment-card${item.equipped === false ? "" : " equipped"}`;
+    const heading = document.createElement("div");
+    heading.className = "equipment-card-heading";
+    const name = document.createElement("h3");
+    name.textContent = item.name || "无名军备";
+    const art = document.createElement("img");
+    art.className = "equipment-art";
+    art.src = gearImage(item);
+    art.alt = `${item.name || "无名军备"}图鉴`;
+    art.loading = "lazy";
+    art.decoding = "async";
+    const type = document.createElement("span");
+    type.className = "equipment-type";
+    type.textContent = item.type || "未知";
+    heading.append(name, type);
+    const source = document.createElement("p");
+    source.className = "equipment-source";
+    source.textContent = Number(item.level) > 0 ? `第 ${item.level} 关战利品` : "战役战利品";
+    const effect = document.createElement("p");
+    effect.className = "equipment-effect";
+    effect.textContent = gearEffect(item);
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = item.equipped === false ? "ink-button" : "primary-button";
+    toggle.textContent = item.equipped === false ? "装备" : "卸下";
+    toggle.setAttribute("aria-pressed", String(item.equipped !== false));
+    toggle.onclick = () => toggleEquipment(item.id);
+    card.append(art, heading, source, effect, toggle);
+    list.appendChild(card);
+  });
+}
+function toggleEquipment(id) {
+  const item = save.equipment.find(gear => gear && gear.id === id);
+  if (!item) return;
+  item.equipped = item.equipped === false;
+  persist();
+  renderEquipment();
+  renderGearSummary();
+}
 function battleNow() {
   const wallNow = battlePausedAt === null ? Date.now() : battlePausedAt;
   return wallNow - battleTimeOffset;
+}
+function startBattleCountdown() {
+  const steps = ["3", "2", "1", "开始！"];
+  let step = 0;
+  const overlay = $("battleCountdown");
+  const number = $("battleCountdownNumber");
+  battleCountdownActive = true;
+  overlay.hidden = false;
+  overlay.setAttribute("aria-hidden", "false");
+  $("battlePauseButton").hidden = true;
+  $("arena").classList.add("battle-counting");
+  const showStep = () => {
+    if (!battleCountdownActive || !$("battleScreen").classList.contains("active")) return;
+    number.textContent = steps[step];
+    number.classList.toggle("is-start", step === steps.length - 1);
+    number.classList.remove("countdown-pop");
+    void number.offsetWidth;
+    number.classList.add("countdown-pop");
+    battleCountdownTimer = window.setTimeout(() => {
+      battleCountdownTimer = 0;
+      if (step < steps.length - 1) {
+        step++;
+        showStep();
+        return;
+      }
+      battleCountdownActive = false;
+      overlay.hidden = true;
+      overlay.setAttribute("aria-hidden", "true");
+      $("arena").classList.remove("battle-counting");
+      $("battlePauseButton").hidden = false;
+      battleRunning = true;
+      const startAt = battleNow();
+      let follower = 0;
+      partyActors.forEach(actor => {
+        if (actor.hero.id === save.selected) return;
+        follower++;
+        actor.attackReadyAt = startAt + 700 + follower * 350;
+        actor.skillReadyAt = startAt + 2800 + follower * 1500;
+      });
+      enemies.forEach((enemy, index) => {
+        enemy.nextAttackAt = startAt + 700 + index * 320;
+      });
+      lastFrameAt = startAt;
+      keys = {};
+      renderPartyHud();
+      renderAbilityCooldowns();
+      battleFrameId = requestAnimationFrame(gameLoop);
+    }, 700);
+  };
+  showStep();
 }
 function setBattlePaused(paused) {
   if (!battleRunning || paused === battlePaused) return;
@@ -113,6 +294,11 @@ function setBattlePaused(paused) {
 }
 function leaveBattle() {
   $("resultModal").classList.remove("open");
+  if (battleCountdownTimer) {
+    clearTimeout(battleCountdownTimer);
+    battleCountdownTimer = 0;
+  }
+  battleCountdownActive = false;
   cancelAnimationFrame(battleFrameId);
   battleFrameId = 0;
   battleRunning = false;
@@ -124,6 +310,9 @@ function leaveBattle() {
   $("battlePauseMenu").hidden = true;
   $("battlePauseMenu").setAttribute("aria-hidden", "true");
   $("battlePauseButton").setAttribute("aria-expanded", "false");
+  $("battleCountdown").hidden = true;
+  $("battleCountdown").setAttribute("aria-hidden", "true");
+  $("arena").classList.remove("battle-counting");
   renderMap();
   showScreen("mapScreen");
 }
@@ -323,6 +512,7 @@ function renderMap() {
   map.style.gridTemplateRows = `repeat(${rowCount}, minmax(54px, 1fr))`;
   map.classList.toggle("extended", rowCount > 6);
   $("campaignLevelCount").textContent = `三国战役・${levels.length}关`;
+  renderGearSummary();
   levels.forEach((level,i) => {
     const b = document.createElement("button");
     b.className = "level-node";
@@ -348,14 +538,15 @@ function renderMap() {
 function updateSelectedCard() {
   const party = normalizeParty();
   const h = selectedHero();
+  const stats = combatStats(h);
   $("selectedPortrait").innerHTML = `<img src="${spriteFiles[h.id]}" alt="${h.name}人物画像">`;
   $("selectedPortrait").dataset.hero = h.id;
   $("selectedName").textContent = h.name;
   $("selectedTitle").textContent = h.title;
   $("heroStats").innerHTML = [
-    ["生命", h.hp, h.hp/220*100],
-    ["攻击", h.attack, h.attack/33*100],
-    ["速度", (h.speed*100|0)+"%", h.speed/1.18*100]
+    ["生命", Math.round(stats.maxHp), Math.min(100,stats.maxHp/360*100)],
+    ["攻击", Math.round(stats.attack), Math.min(100,stats.attack/45*100)],
+    ["速度", (stats.speed*100|0)+"%", Math.min(100,stats.speed/1.3*100)]
   ].map(s => `<div class="stat"><span>${s[0]}</span><div class="stat-bar"><i style="width:${Math.min(s[2],100)}%"></i></div><strong>${typeof s[1]==="number" ? s[1] : s[1]}</strong></div>`).join("");
   $("partyRoster").textContent = `出战 ${party.length}/3：${party.map(id => heroes.find(hero => hero.id === id).name).join("、")}`;
 }
@@ -367,11 +558,12 @@ function renderHeroes() {
     const owned = save.owned.includes(h.id);
     const inParty = party.includes(h.id);
     const isLeader = save.selected === h.id;
+    const effective = combatStats(h);
     const stats = `
       <div class="hero-stats">
-        <div class="stat"><span>生命</span><div class="stat-bar"><i style="width:${h.hp/220*100}%"></i></div><strong>${h.hp}</strong></div>
-        <div class="stat"><span>攻击</span><div class="stat-bar"><i style="width:${h.attack/33*100}%"></i></div><strong>${h.attack}</strong></div>
-        <div class="stat"><span>技能</span><div class="stat-bar"><i style="width:${h.speed/1.18*100}%"></i></div><strong>${h.speed}</strong></div>
+        <div class="stat"><span>生命</span><div class="stat-bar"><i style="width:${Math.min(100,effective.maxHp/360*100)}%"></i></div><strong>${Math.round(effective.maxHp)}</strong></div>
+        <div class="stat"><span>攻击</span><div class="stat-bar"><i style="width:${Math.min(100,effective.attack/45*100)}%"></i></div><strong>${Math.round(effective.attack)}</strong></div>
+        <div class="stat"><span>速度</span><div class="stat-bar"><i style="width:${Math.min(100,effective.speed/1.3*100)}%"></i></div><strong>${Math.round(effective.speed*100)}%</strong></div>
       </div>`;
     return `<article class="hero-card ${owned?"owned":""} ${inParty?"in-party":""}">
       <div class="portrait" data-hero="${h.id}"><img src="${spriteFiles[h.id]}" alt="${h.name}人物画像"></div>
@@ -380,8 +572,8 @@ function renderHeroes() {
         <h3>${h.name}</h3>
         <p>${h.title}</p>
         ${stats}
-        <p class="skill-copy"><strong>主技能：${h.skill}（冷却${h.skillCd}秒）</strong><br>${h.skillDesc}</p>
-        <p class="skill-copy"><strong>小技能：${h.minorSkill}（冷却${h.minorSkillCd}秒）</strong><br>${h.minorSkillDesc}</p>
+        <p class="skill-copy"><strong>主技能：${h.skill}（冷却${(skillCooldownMs(h, false)/1000).toFixed(1)}秒）</strong><br>${h.skillDesc}</p>
+        <p class="skill-copy"><strong>小技能：${h.minorSkill}（冷却${(skillCooldownMs(h, true)/1000).toFixed(1)}秒）</strong><br>${h.minorSkillDesc}</p>
         <div class="hero-actions">
           <button class="buy-button ${owned?"ink-button":"primary-button"}" data-hero="${h.id}" ${owned&&!inParty?"disabled":""}>
             ${owned?(inParty?(isLeader?"当前主将":"设为主将"):"尚未编队"):`招募・${h.price} 金币`}
@@ -432,6 +624,11 @@ function togglePartyMember(id) {
 function startBattle() {
   const sprites = spriteFiles;
   showScreen("battleScreen");
+  if (battleCountdownTimer) clearTimeout(battleCountdownTimer);
+  battleCountdownTimer = 0;
+  battleCountdownActive = false;
+  battleRunning = false;
+  keys = {};
   const party = normalizeParty();
   battlePaused = false;
   battlePausedAt = null;
@@ -440,6 +637,10 @@ function startBattle() {
   $("battlePauseMenu").hidden = true;
   $("battlePauseMenu").setAttribute("aria-hidden", "true");
   $("battlePauseButton").setAttribute("aria-expanded", "false");
+  $("battlePauseButton").hidden = true;
+  $("battleCountdown").hidden = true;
+  $("battleCountdown").setAttribute("aria-hidden", "true");
+  $("arena").classList.remove("battle-counting");
   $("arena").classList.remove("battle-paused");
   const level = levels[currentLevel];
   heroX = 12; heroY = 78;
@@ -447,13 +648,16 @@ function startBattle() {
   $("battleLevel").textContent = levelOrdinals[currentLevel]+"关";
   $("battleName").textContent = level.name;
   $("rewardGold").textContent = level.reward;
-  partyActors = party.map(id => ({
-    hero: heroes.find(hero => hero.id === id),
-    hp: heroes.find(hero => hero.id === id).hp,
-    x: heroX, y: heroY, el: null,
-    attackReadyAt: 0, skillReadyAt: 0,
-    mainSkillReadyAt: 0, minorSkillReadyAt: 0
-  }));
+  partyActors = party.map(id => {
+    const hero = heroes.find(member => member.id === id);
+    return {
+      hero,
+      hp: combatStats(hero).maxHp,
+      x: heroX, y: heroY, el: null,
+      attackReadyAt: 0, skillReadyAt: 0,
+      mainSkillReadyAt: 0, minorSkillReadyAt: 0
+    };
+  });
   partySwitchReadyAt = 0;
   let follower = 0;
   partyActors.forEach(actor => {
@@ -472,10 +676,10 @@ function startBattle() {
   updateHeroHealth();
   $("mainSkillName").textContent=active.hero.skill;
   $("minorSkillName").textContent=active.hero.minorSkill;
-  $("skillButton").title=`${active.hero.skill}・冷却 ${active.hero.skillCd} 秒`;
-  $("minorSkillButton").title=`${active.hero.minorSkill}・冷却 ${active.hero.minorSkillCd} 秒`;
+  $("skillButton").title=`${active.hero.skill}・冷却 ${(skillCooldownMs(active.hero, false)/1000).toFixed(1)} 秒`;
+  $("minorSkillButton").title=`${active.hero.minorSkill}・冷却 ${(skillCooldownMs(active.hero, true)/1000).toFixed(1)} 秒`;
   createEnemies(sprites);
-  battleRunning=true;
+  battleRunning=false;
   lastFrameAt=0;
   attackReadyAt=0;
   dashReadyAt=0;
@@ -485,7 +689,7 @@ function startBattle() {
   minorSkillReadyAt=0;
   renderPartyHud(true);
   renderAbilityCooldowns();
-  battleFrameId = requestAnimationFrame(gameLoop);
+  startBattleCountdown();
 }
 
 function renderActorAppearance(element, hero) {
@@ -501,17 +705,18 @@ function renderActorAppearance(element, hero) {
 }
 
 function renderActiveHero(actor) {
+  const stats = combatStats(actor.hero);
   const element = $("heroUnit");
   element.className = "hero-unit unit";
   element.style.left = actor.x + "%";
   element.style.bottom = actor.y + "px";
   renderActorAppearance(element, actor.hero);
   $("heroUnitName").textContent = actor.hero.name;
-  $("heroHealth").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+  $("heroHealth").style.width = Math.max(0, actor.hp / stats.maxHp * 100) + "%";
   $("mainSkillName").textContent = actor.hero.skill;
   $("minorSkillName").textContent = actor.hero.minorSkill;
-  $("skillButton").title = `${actor.hero.skill}・冷却 ${actor.hero.skillCd} 秒`;
-  $("minorSkillButton").title = `${actor.hero.minorSkill}・冷却 ${actor.hero.minorSkillCd} 秒`;
+  $("skillButton").title = `${actor.hero.skill}・冷却 ${(skillCooldownMs(actor.hero, false)/1000).toFixed(1)} 秒`;
+  $("minorSkillButton").title = `${actor.hero.minorSkill}・冷却 ${(skillCooldownMs(actor.hero, true)/1000).toFixed(1)} 秒`;
 }
 
 function createAllyActorElement(actor) {
@@ -531,7 +736,7 @@ function updateAllyElement(actor) {
   actor.el.style.bottom = actor.y + "px";
   actor.el.style.setProperty("--depth-scale", String(Math.max(.78, 1 - (actor.y - 70) * .0011)));
   actor.el.style.zIndex = String(Math.round(40 - actor.y * .08));
-  actor.el.querySelector(".health span").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+  actor.el.querySelector(".health span").style.width = Math.max(0, actor.hp / combatStats(actor.hero).maxHp * 100) + "%";
   actor.el.classList.toggle("defeated", actor.hp <= 0);
 }
 
@@ -556,7 +761,7 @@ function renderPartyHud(force) {
     button.classList.toggle("active", actor.hero.id === save.selected);
     button.setAttribute("aria-pressed", String(actor.hero.id === save.selected));
     button.disabled = !battleRunning || battlePaused || actor.hero.id === save.selected || actor.hp <= 0 || partySwitchReadyAt > now;
-    button.querySelector(".party-health i").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+    button.querySelector(".party-health i").style.width = Math.max(0, actor.hp / combatStats(actor.hero).maxHp * 100) + "%";
     button.querySelector("small").textContent = actor.hp <= 0 ? "阵亡" : actor.hero.id === save.selected ? "玩家操控" : cooldown ? `AI托管 · ${cooldown}秒后` : "AI托管 · 可切换";
   });
   $("partySwitchStatus").textContent = cooldown
@@ -630,8 +835,7 @@ function createEnemies(sprites) {
 }
 
 function updateHeroHealth(){
-  const h=selectedHero();
-  $("heroHealth").style.width=Math.max(0,heroHp/h.hp*100)+"%";
+  $("heroHealth").style.width=Math.max(0,heroHp/combatStats(selectedHero()).maxHp*100)+"%";
 }
 
 function gameLoop(){
@@ -641,6 +845,7 @@ function gameLoop(){
   const delta=Math.min(now-(lastFrameAt||now),40);
   lastFrameAt=now;
   const h=selectedHero();
+  const stats=combatStats(h);
   const frameScale=delta/16.67;
   const previousX=heroX,previousY=heroY;
   if(now<dashUntil){
@@ -651,10 +856,10 @@ function gameLoop(){
   }else{
     if(keys.a&&!keys.d)$("heroUnit").classList.add("facing-left");
     else if(keys.d&&!keys.a)$("heroUnit").classList.remove("facing-left");
-    if(keys.a)heroX=Math.max(3,heroX-h.speed*.42*frameScale);
-    if(keys.d)heroX=Math.min(90,heroX+h.speed*.42*frameScale);
-    if(keys.w)heroY+=h.speed*1.8*frameScale;
-    if(keys.s)heroY-=h.speed*1.8*frameScale;
+    if(keys.a)heroX=Math.max(3,heroX-stats.speed*.42*frameScale);
+    if(keys.d)heroX=Math.min(90,heroX+stats.speed*.42*frameScale);
+    if(keys.w)heroY+=stats.speed*1.8*frameScale;
+    if(keys.s)heroY-=stats.speed*1.8*frameScale;
   }
   heroY=Math.max(68,Math.min($("arena").clientHeight*.42,heroY));
   $("heroUnit").classList.toggle("walking",h.id==="zhaoyun"&&(Math.abs(heroX-previousX)+Math.abs(heroY-previousY)>.01));
@@ -715,11 +920,12 @@ function nearestEnemyForActor(actor) {
 
 function useAllySkill(actor, target, now) {
   const hero = actor.hero;
+  const stats = combatStats(hero);
   if (hero.skillMode === "heal") {
-    if (actor.hp >= hero.hp * .72) return false;
-    const healed = Math.min(hero.hp - actor.hp, Math.round(hero.hp * .35));
+    if (actor.hp >= stats.maxHp * .72) return false;
+    const healed = Math.min(stats.maxHp - actor.hp, Math.round(stats.maxHp * .35));
     actor.hp += healed;
-    actor.skillReadyAt = now + hero.skillCd * 1000;
+    actor.skillReadyAt = now + skillCooldownMs(hero, false);
     updateAllyElement(actor);
     showDamageNumber("+" + healed, actor.x, actor.y + 150, "heal");
     playSoundEffect("heal");
@@ -734,7 +940,7 @@ function useAllySkill(actor, target, now) {
       Math.abs(enemy.y - actor.y) <= hero.skillLane);
   }
   if (!targets.length) return false;
-  actor.skillReadyAt = now + hero.skillCd * 1000;
+  actor.skillReadyAt = now + skillCooldownMs(hero, false);
   playHeroAttack(hero.skillMode === "sweep" ? "swinging" : "skill-thrust", actor.el);
   playSoundEffect(hero.skillMode === "roar" ? "roar" : "skill");
   targets.forEach(enemy => {
@@ -744,7 +950,7 @@ function useAllySkill(actor, target, now) {
       enemy.stunnedUntil = now + hero.stunDuration;
       enemy.el.classList.add("stunned");
     }
-    damageEnemy(enemy, hero.attack * hero.skillDamage * .32, "main", actor);
+    damageEnemy(enemy, stats.attack * hero.skillDamage * stats.skillDamage * .32, "main", actor);
   });
   return true;
 }
@@ -759,7 +965,8 @@ function updateAllyActor(actor, now, delta) {
   const dy = target.y - actor.y;
   const destinationX = target.x + (dx < 0 ? 11 : -11);
   const destinationY = target.y;
-  const speed = .018 * actor.hero.speed * delta;
+  const stats = combatStats(actor.hero);
+  const speed = .018 * stats.speed * delta;
   if (Math.abs(destinationX - actor.x) > 1) {
     actor.x += Math.sign(destinationX - actor.x) * Math.min(Math.abs(destinationX - actor.x), speed);
   }
@@ -779,12 +986,14 @@ function updateAllyActor(actor, now, delta) {
     actor.attackReadyAt = now + 1500;
     playHeroAttack("swinging", actor.el);
     spawnSlashEffect(target, "quick", actor);
-    damageEnemy(target, actor.hero.attack * .32, "normal", actor);
+    damageEnemy(target, stats.attack * .32, "normal", actor);
   }
 }
 
 function damagePartyActor(actor, amount) {
-  actor.hp = Math.max(0, actor.hp - amount);
+  const stats = combatStats(actor.hero);
+  const actualDamage = amount * (1 - stats.damageReduction);
+  actor.hp = Math.max(0, actor.hp - actualDamage);
   const isActive = actor.hero.id === save.selected;
   if (isActive) {
     heroHp = actor.hp;
@@ -793,7 +1002,7 @@ function damagePartyActor(actor, amount) {
     updateAllyElement(actor);
   }
   playHeroHurt(isActive ? $("heroUnit") : actor.el);
-  showDamageNumber("-" + Math.round(amount), actor.x, actor.y + 158, "player-damage");
+  showDamageNumber("-" + Math.round(actualDamage), actor.x, actor.y + 158, stats.damageReduction ? "player-guard" : "player-damage");
   if (actor.hp > 0) return;
   if (!isActive) return;
   const replacement = partyActors.find(member => member !== actor && member.hp > 0);
@@ -875,33 +1084,35 @@ function attack(){
   if(!battleRunning||battlePaused||battleNow()<attackReadyAt)return;
   attackReadyAt=battleNow()+280;
   const h=selectedHero();
+  const stats=combatStats(h);
   const result=nearestEnemy();
   playHeroAttack("swinging");
   playSoundEffect("swing");
   const target=result && result.distance<16 ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target){
-    damageEnemy(target,h.attack,"normal");
+    damageEnemy(target,stats.attack,"normal");
   }
 }
 
 function mainSkill(){
   if(!battleRunning||battlePaused||battleNow()<mainSkillReadyAt)return;
   const h=selectedHero();
-  if(h.skillMode==="heal"&&heroHp>=h.hp){
+  const stats=combatStats(h);
+  if(h.skillMode==="heal"&&heroHp>=stats.maxHp){
     showDamageNumber("气血充盈",heroX+5,heroY+158,"heal");
     return;
   }
-  mainSkillReadyAt=battleNow()+h.skillCd*1000;
+  mainSkillReadyAt=battleNow()+skillCooldownMs(h, false);
   playHeroAttack(h.id==="guanyu"?"swinging":"skill-thrust");
   playSoundEffect(h.skillMode==="heal"?"heal":h.skillMode==="roar"?"roar":"skill");
   pulseArena();
   if(h.skillMode==="single"){
     const result=nearestEnemy();
     spawnSlashEffect(result?result.enemy:null,"special");
-    if(result){damageEnemy(result.enemy,h.attack*h.skillDamage,"main");}
+    if(result){damageEnemy(result.enemy,stats.attack*h.skillDamage*stats.skillDamage,"main");}
   }else if(h.skillMode==="all"){
-    enemies.forEach(e=>{if(e.alive){spawnSkillRing(e);damageEnemy(e,h.attack*h.skillDamage,"main");}});
+    enemies.forEach(e=>{if(e.alive){spawnSkillRing(e);damageEnemy(e,stats.attack*h.skillDamage*stats.skillDamage,"main");}});
   }else if(h.skillMode==="sweep"||h.skillMode==="roar"){
     const now=battleNow();
     enemies.forEach(e=>{
@@ -913,10 +1124,10 @@ function mainSkill(){
         e.el.classList.add("stunned");
         showDamageNumber("震慑",e.x,e.y+178,"dodge");
       }
-      damageEnemy(e,h.attack*h.skillDamage,"main");
+      damageEnemy(e,stats.attack*h.skillDamage*stats.skillDamage,"main");
     });
   }else if(h.skillMode==="heal"){
-    const healed=Math.min(h.hp-heroHp,Math.round(h.hp*.35));
+    const healed=Math.min(stats.maxHp-heroHp,Math.round(stats.maxHp*.35));
     heroHp+=healed;
     updateHeroHealth();
     showDamageNumber("+"+healed,heroX+5,heroY+158,"heal");
@@ -926,13 +1137,14 @@ function mainSkill(){
 function minorSkill(){
   if(!battleRunning||battlePaused||battleNow()<minorSkillReadyAt)return;
   const h=selectedHero();
-  minorSkillReadyAt=battleNow()+h.minorSkillCd*1000;
+  const stats=combatStats(h);
+  minorSkillReadyAt=battleNow()+skillCooldownMs(h, true);
   playHeroAttack("swinging");
   playSoundEffect("swing");
   const result=nearestEnemy();
   const target=result && result.distance<(h.minorRange||24) ? result.enemy : null;
   spawnSlashEffect(target,"quick");
-  if(target)damageEnemy(target,h.attack*h.minorSkillDamage,"minor");
+  if(target)damageEnemy(target,stats.attack*h.minorSkillDamage*stats.skillDamage,"minor");
 }
 
 function dash(){
@@ -1087,17 +1299,26 @@ function finishBattle(won){
   battleRunning=false;
   playSoundEffect(won?"victory":"defeat");
   if(won){
-    if(!save.completed.includes(currentLevel)){
+    const firstClear=!save.completed.includes(currentLevel);
+    let rewardGear=null;
+    if(firstClear){
       save.completed.push(currentLevel); save.gold+=levels[currentLevel].reward;
       if(currentLevel===save.unlocked && save.unlocked<levels.length-1)save.unlocked++;
-      const gear=gears[currentLevel%gears.length];
-      save.equipment.push({...gear,level:currentLevel+1});
+      rewardGear={
+        ...gears[currentLevel%gears.length],
+        id:`gear-${save.equipment.length+1}-${currentLevel+1}`,
+        equipped:true,
+        level:currentLevel+1
+      };
+      save.equipment.push(rewardGear);
     }
     persist();
     $("resultMark").textContent="胜";
-    $("resultKicker").textContent="关卡完成";
+    $("resultKicker").textContent=firstClear?"首通奖励":"关卡完成";
     $("resultTitle").textContent=levels[currentLevel].name+"已破";
-    $("lootBox").innerHTML=`<strong>获得金币　◆ ${levels[currentLevel].reward}</strong><br><span>装备　${gears[currentLevel%gears.length].name}　＋${gears[currentLevel%gears.length].bonus}</span>`;
+    $("lootBox").innerHTML=firstClear
+      ? `<strong>获得金币　◆ ${levels[currentLevel].reward}</strong><br><span>装备　${rewardGear.name}　＋${rewardGear.bonus}</span><br><span class="gear-effect">${gearEffect(rewardGear)}</span>`
+      : "<strong>本关已领取首通赏金与装备</strong><br><span>再次挑战可磨练阵容，但不会重复获得首通奖励。</span>";
     $("nextLevel").style.display=currentLevel<levels.length-1?"block":"none";
   }else{
     $("resultMark").textContent="败";
@@ -1111,8 +1332,10 @@ function finishBattle(won){
 }
 
 $("openHeroes").onclick=()=>{renderHeroes();showScreen("heroScreen");};
+$("openEquipment").onclick=()=>{renderEquipment();showScreen("equipmentScreen");};
 $("audioToggle").onclick=toggleAudio;
 $("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");};
+$("closeEquipment").onclick=()=>{renderMap();showScreen("mapScreen");};
 $("leaveBattle").onclick=leaveBattle;
 $("battlePauseButton").onclick=()=>setBattlePaused(!battlePaused);
 $("resumeBattleButton").onclick=()=>setBattlePaused(false);
@@ -1130,7 +1353,7 @@ $("resultMap").onclick=()=>{$("resultModal").classList.remove("open");renderMap(
 $("nextLevel").onclick=()=>{$("resultModal").classList.remove("open");currentLevel=Math.min(currentLevel+1,levels.length-1);startBattle();};
 document.querySelectorAll("[data-move]").forEach(button=>{
   const key=button.dataset.move;
-  const begin=e=>{e.preventDefault();keys[key]=true;};
+  const begin=e=>{e.preventDefault();if(battleRunning&&!battlePaused)keys[key]=true;};
   const end=e=>{e.preventDefault();keys[key]=false;};
   button.addEventListener("pointerdown",begin);
   button.addEventListener("pointerup",end);
@@ -1147,7 +1370,7 @@ window.addEventListener("keydown",e=>{
     setBattlePaused(!battlePaused);
     return;
   }
-  if(battlePaused)return;
+  if(!battleRunning||battlePaused)return;
   const key=e.key.toLowerCase();
   keys[key]=true;
   if(key==="q")mainSkill();

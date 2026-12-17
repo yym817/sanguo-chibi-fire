@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 180" role="img">
+  <title>青钢长枪</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="70%">
+      <stop stop-color="#f6edcf"/>
+      <stop offset="1" stop-color="#c5b88f"/>
+    </radialGradient>
+    <linearGradient id="steel" x2="1" y2="1">
+      <stop stop-color="#f4f3df"/>
+      <stop offset=".45" stop-color="#78979a"/>
+      <stop offset="1" stop-color="#344b55"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="250" height="174" rx="18" fill="url(#bg)" stroke="#877548" stroke-width="3"/>
+  <circle cx="128" cy="88" r="67" fill="#809080" opacity=".18"/>
+  <ellipse cx="130" cy="148" rx="76" ry="10" fill="#594933" opacity=".2"/>
+  <path d="M47 151 190 35" fill="none" stroke="#48372a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M49 148 187 38" fill="none" stroke="#a56d38" stroke-width="7" stroke-linecap="round"/>
+  <path d="m178 41 45-27-15 52-13-14-12 12-10-12z" fill="url(#steel)" stroke="#33454a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m195 53 24-29-12 34z" fill="#e8e8d2" opacity=".86"/>
+  <path d="M169 48q-7 11-2 24t-4 18" fill="none" stroke="#a6382b" stroke-width="7" stroke-linecap="round"/>
+  <path d="m169 71-15 13 14 2m-13-2-11 13 16-8" fill="#b63f31" stroke="#6b2822" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m82 122 9 10m8-18 9 10m8-18 9 10" stroke="#dfc67d" stroke-width="3"/>
+  <circle cx="219" cy="26" r="4" fill="#fff5ce"/>
+</svg>
