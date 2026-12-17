@@ -38,9 +38,47 @@ const levels = [
   { name:"汉中争雄", place:"汉中", year:"群雄试炼", reward:770, enemies:12, boss:"夏侯渊" },
   { name:"麦城绝境", place:"麦城", year:"群雄试炼", reward:810, enemies:13, boss:"吕蒙" },
   { name:"夷陵烈火", place:"夷陵", year:"群雄试炼", reward:860, enemies:13, boss:"陆逊" },
-  { name:"名将擂台", place:"演武场", year:"群雄试炼", reward:920, enemies:14, boss:"吕布" }
+  { name:"名将擂台", place:"演武场", year:"群雄试炼", reward:920, enemies:14, boss:"吕布" },
+  { name:"汜水关争先", place:"汜水关", year:"群雄试炼", reward:940, enemies:10, boss:"华雄", troops:"西凉铁骑", formation:"frontline" },
+  { name:"虎牢再会", place:"虎牢关", year:"群雄试炼", reward:960, enemies:11, boss:"吕布", troops:"并州狼骑", formation:"pincer" },
+  { name:"界桥争锋", place:"界桥", year:"群雄试炼", reward:980, enemies:10, boss:"麹义", troops:"袁绍先登营" },
+  { name:"徐州攻防", place:"徐州", year:"群雄试炼", reward:1000, enemies:11, boss:"曹仁", troops:"曹魏盾兵", formation:"pincer" },
+  { name:"下邳决水", place:"下邳", year:"群雄试炼", reward:1020, enemies:12, boss:"吕布", troops:"陷阵营" },
+  { name:"白马先登", place:"白马", year:"群雄试炼", reward:1040, enemies:11, boss:"颜良", troops:"河北精锐", formation:"frontline" },
+  { name:"延津疾袭", place:"延津", year:"群雄试炼", reward:1060, enemies:12, boss:"文丑", troops:"河北骑兵", formation:"pincer" },
+  { name:"乌巢夜火", place:"乌巢", year:"群雄试炼", reward:1080, enemies:12, boss:"淳于琼", troops:"袁军守粮队", formation:"rear" },
+  { name:"仓亭追击", place:"仓亭", year:"群雄试炼", reward:1100, enemies:13, boss:"袁绍", troops:"河北大戟士" },
+  { name:"黎阳争渡", place:"黎阳", year:"群雄试炼", reward:1120, enemies:12, boss:"袁谭", troops:"河北弓骑" },
+  { name:"邺城攻坚", place:"邺城", year:"群雄试炼", reward:1140, enemies:13, boss:"审配", troops:"邺城守军", formation:"frontline" },
+  { name:"官渡终局", place:"官渡", year:"群雄试炼", reward:1160, enemies:14, boss:"袁绍", troops:"河北精锐" },
+  { name:"潼关铁骑", place:"潼关", year:"群雄试炼", reward:1180, enemies:12, boss:"马超", troops:"西凉铁骑", formation:"pincer" },
+  { name:"渭南追猎", place:"渭南", year:"群雄试炼", reward:1200, enemies:13, boss:"曹操", troops:"虎豹骑" },
+  { name:"合肥守城", place:"合肥", year:"群雄试炼", reward:1220, enemies:12, boss:"张辽", troops:"魏军精锐", formation:"frontline" },
+  { name:"逍遥津之夜", place:"逍遥津", year:"群雄试炼", reward:1240, enemies:13, boss:"张辽", troops:"魏军突骑", formation:"pincer" },
+  { name:"濡须水战", place:"濡须口", year:"群雄试炼", reward:1260, enemies:13, boss:"孙权", troops:"东吴水军", formation:"rear" },
+  { name:"石亭设伏", place:"石亭", year:"群雄试炼", reward:1280, enemies:14, boss:"陆逊", troops:"东吴伏兵", formation:"pincer" },
+  { name:"江陵争夺", place:"江陵", year:"群雄试炼", reward:1300, enemies:12, boss:"曹真", troops:"魏军重甲" },
+  { name:"夷道鏖战", place:"夷道", year:"群雄试炼", reward:1320, enemies:13, boss:"朱然", troops:"东吴刀盾手", formation:"frontline" },
+  { name:"永安烽烟", place:"永安", year:"群雄试炼", reward:1340, enemies:13, boss:"陆抗", troops:"东吴精锐" },
+  { name:"南中平叛", place:"南中", year:"群雄试炼", reward:1360, enemies:14, boss:"孟获", troops:"南中藤甲兵", formation:"pincer" },
+  { name:"祁山再出", place:"祁山", year:"群雄试炼", reward:1380, enemies:13, boss:"司马懿", troops:"魏军山地营" },
+  { name:"卤城奇袭", place:"卤城", year:"群雄试炼", reward:1400, enemies:14, boss:"张郃", troops:"魏军先锋", formation:"frontline" },
+  { name:"木门道伏击", place:"木门道", year:"群雄试炼", reward:1420, enemies:14, boss:"张郃", troops:"魏军伏兵", formation:"pincer" },
+  { name:"陈仓夜袭", place:"陈仓", year:"群雄试炼", reward:1440, enemies:13, boss:"郝昭", troops:"陈仓守军", formation:"rear" },
+  { name:"剑阁前哨", place:"剑阁", year:"群雄试炼", reward:1460, enemies:14, boss:"钟会", troops:"魏军攻城营", formation:"rear" },
+  { name:"阴平绝径", place:"阴平", year:"群雄试炼", reward:1480, enemies:14, boss:"邓艾", troops:"魏军奇袭队", formation:"pincer" },
+  { name:"绵竹死守", place:"绵竹", year:"群雄试炼", reward:1500, enemies:14, boss:"诸葛瞻", troops:"蜀汉守军", formation:"frontline" },
+  { name:"成都终章", place:"成都", year:"群雄试炼", reward:1520, enemies:14, boss:"姜维", troops:"蜀汉精锐" },
+  { name:"晋吴争锋", place:"长江", year:"群雄试炼", reward:1540, enemies:14, boss:"孙皓", troops:"晋军水师", formation:"pincer" },
+  { name:"天下归一", place:"建业", year:"群雄试炼", reward:1560, enemies:14, boss:"司马炎", troops:"天下联军", formation:"frontline" }
 ];
-const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四","第二十五","第二十六","第二十七","第二十八","第二十九","第三十","第三十一","第三十二"];
+function levelOrdinal(index) {
+  const number = index + 1;
+  const digits = ["零","一","二","三","四","五","六","七","八","九"];
+  if (number <= 10) return number === 10 ? "第十" : `第${digits[number]}`;
+  if (number < 20) return `第十${digits[number % 10]}`;
+  return `第${digits[Math.floor(number / 10)]}十${number % 10 ? digits[number % 10] : ""}`;
+}
 
 const gears = [
   { name:"青钢长枪", bonus:3, type:"武器", image:"gear-qinggang-spear.svg" },
@@ -1120,7 +1158,7 @@ function startBattle() {
   const level = levels[currentLevel];
   heroX = 12; heroY = 78;
   arenaWidth = $("arena").clientWidth;
-  $("battleLevel").textContent = levelOrdinals[currentLevel]+"关";
+  $("battleLevel").textContent=levelOrdinal(currentLevel)+"关";
   $("battleName").textContent = level.name;
   $("battleLocation").textContent = `${level.year} · ${level.place}`;
   $("battleProgress").textContent = `战役进度 ${save.completed.length} / ${levels.length}`;
@@ -1290,18 +1328,25 @@ function createEnemies(sprites) {
     const role=boss?"commander":i%4===1?"shield":i%3===0?"elite":"lancer";
     const columns=Math.ceil(level.enemies/2);
     const row=level.enemies<=3?0:Math.floor(i/columns);
-    const x=level.enemies<=3?57+i*14:56+(i%columns)*(29/Math.max(columns-1,1));
-    const y=78+row*42+(i%2)*10;
+    const flank=level.formation==="pincer"&&i%2===1;
+    const x=level.enemies<=3?57+i*14
+      :level.formation==="pincer"
+        ?(flank?6+Math.floor(i/2)*8:58+Math.floor(i/2)*5)
+        :level.formation==="frontline"
+          ?45+(i%columns)*(42/Math.max(columns-1,1))
+          :56+(i%columns)*(29/Math.max(columns-1,1));
+    const y=78+row*42+(i%2)*10+(level.formation==="rear"?35:0);
     el.className="unit enemy-unit "+(boss?"boss":(i%3===0?"strong":""));
     el.style.left=x+"%";
     el.style.bottom=y+"px";
     el.style.setProperty("--depth-scale",String(Math.max(.78,1-(y-70)*.0011)));
     el.style.zIndex=String(Math.round(40-y*.08));
-    const enemyName=boss?(currentLevel===0?"曹军校尉":level.boss):"曹军士卒";
+    const enemyName=boss?(currentLevel===0?"曹军校尉":level.boss):(level.troops||"曹军士卒");
     const model=boss?sprites.officer:sprites.soldier;
     el.innerHTML=`<div class="health"><span></span></div><div class="unit-name">${enemyName}</div><div class="unit-body"><img class="enemy-model" src="${model}" alt="${enemyName}"></div>`;
     $("enemyLayer").appendChild(el);
-    const hp=(48+currentLevel*9)*(boss?2.2:(i%3===0?1.25:1));
+    const scaledLevel=Math.min(currentLevel,31)+Math.max(0,currentLevel-31)*.5;
+    const hp=(48+scaledLevel*9)*(boss?2.2:(i%3===0?1.25:1));
     enemies.push({
       el,hp,maxHp:hp,x,y,alive:true,
       boss,role,strong:!boss&&i%3===0,
@@ -1518,7 +1563,8 @@ function updateEnemy(enemy,now,delta){
     if(target.actor.hero.id===save.selected&&now<dashUntil){
       showDamageNumber("闪避",target.x+5,target.y+158,"dodge");
     }else if(Math.abs(target.x-enemy.x)<18&&Math.abs(target.y-enemy.y)<78){
-      const damage=(7+currentLevel*.55)*(enemy.boss?1.8:enemy.strong?1.3:1);
+      const scaledLevel=Math.min(currentLevel,31)+Math.max(0,currentLevel-31)*.5;
+      const damage=(7+scaledLevel*.55)*(enemy.boss?1.8:enemy.strong?1.3:1);
       damagePartyActor(target.actor,damage);
     }else{
       showDamageNumber("闪避",target.x+5,target.y+158,"dodge");

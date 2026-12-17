@@ -67,7 +67,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 40 Q20 20 40 40 T80 40 M40 0 Q20 20 40 40 T40 80' fill='none' stroke='%23988a62' stroke-opacity='.18'/%3E%3C/svg%3E");
   box-shadow: 0 12px 35px rgba(61,48,25,.18);
 }
-.level-map { position: relative;min-height:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,minmax(78px,1fr));gap:4px;padding:4px; }
+.level-map { position: relative;min-height:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,minmax(78px,1fr));gap:4px;padding:4px;overflow-y:auto; }
 .level-map::before {
   content: ""; position: absolute; inset: 12% 8%;
   background: radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(128,111,70,.12) 21%, transparent 22%);
