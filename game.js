@@ -30,9 +30,17 @@ const levels = [
   { name:"绵竹鏖战", place:"绵竹", year:"263年", reward:520, enemies:9, boss:"邓艾" },
   { name:"钟会之乱", place:"成都", year:"264年", reward:540, enemies:9, boss:"钟会" },
   { name:"永安固守", place:"永安", year:"264年", reward:560, enemies:10, boss:"吴军先锋" },
-  { name:"晋吴决战", place:"建业", year:"280年", reward:600, enemies:10, boss:"孙皓" }
+  { name:"晋吴决战", place:"建业", year:"280年", reward:600, enemies:10, boss:"孙皓" },
+  { name:"虎牢关", place:"虎牢关", year:"群雄试炼", reward:650, enemies:10, boss:"吕布" },
+  { name:"官渡鏖战", place:"官渡", year:"群雄试炼", reward:680, enemies:11, boss:"袁绍" },
+  { name:"长坂突围", place:"长坂坡", year:"群雄试炼", reward:710, enemies:11, boss:"曹操" },
+  { name:"华容追击", place:"华容道", year:"群雄试炼", reward:740, enemies:12, boss:"曹操" },
+  { name:"汉中争雄", place:"汉中", year:"群雄试炼", reward:770, enemies:12, boss:"夏侯渊" },
+  { name:"麦城绝境", place:"麦城", year:"群雄试炼", reward:810, enemies:13, boss:"吕蒙" },
+  { name:"夷陵烈火", place:"夷陵", year:"群雄试炼", reward:860, enemies:13, boss:"陆逊" },
+  { name:"名将擂台", place:"演武场", year:"群雄试炼", reward:920, enemies:14, boss:"吕布" }
 ];
-const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四"];
+const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四","第二十五","第二十六","第二十七","第二十八","第二十九","第三十","第三十一","第三十二"];
 
 const gears = [
   { name:"青钢长枪", bonus:3, type:"武器" },
@@ -257,6 +265,10 @@ function renderMap() {
   renderWallet();
   const map = $("levelMap");
   map.innerHTML = "";
+  const rowCount = Math.ceil(levels.length / 4);
+  map.style.gridTemplateRows = `repeat(${rowCount}, minmax(54px, 1fr))`;
+  map.classList.toggle("extended", rowCount > 6);
+  $("campaignLevelCount").textContent = `三国战役・${levels.length}关`;
   levels.forEach((level,i) => {
     const b = document.createElement("button");
     b.className = "level-node";

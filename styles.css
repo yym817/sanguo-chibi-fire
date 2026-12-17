@@ -70,6 +70,8 @@ button { font-family: inherit; cursor: pointer; }
   background: #e5d7ac; display: grid; place-items: center; color: #685d43;
   box-shadow: 0 5px 12px rgba(70,55,25,.2);
 }
+.level-map.extended .level-node { width:58px;height:58px; }
+.level-map.extended .level-node span { font-size:6px; }
 .level-node.unlocked { color: #fff; background: var(--green); border-color: #303a28; }
 .level-node.current { background: var(--red); border-color: #651f18; box-shadow: 0 0 0 6px rgba(158,47,37,.16); }
 .level-node.completed::after { content: "✓"; position: absolute; right: -3px; bottom: 0; width: 23px; height: 23px; border-radius: 50%; background: #c9a14d; color: #fff; display: grid; place-items:center; }
