@@ -60,36 +60,331 @@ const spriteFiles = {
   soldier:"cao-soldier.svg",
   officer:"cao-officer.svg"
 };
-let save = JSON.parse(localStorage.getItem("sanguoSave") || "null") || {
-  gold: 160, selected:"zhaoyun", owned:["zhaoyun"], unlocked:0, completed:[], equipment:[]
-};
-if (!Array.isArray(save.equipment)) save.equipment = [];
+const SAVE_STORAGE_KEY = "sanguoSave";
+const SAVE_BACKUP_FORMAT = "sanguo-chibi-fire-save";
+const SAVE_SCHEMA_VERSION = 2;
+function defaultSaveData() {
+  return {
+    version:SAVE_SCHEMA_VERSION,
+    gold:160,
+    selected:"zhaoyun",
+    owned:["zhaoyun"],
+    party:["zhaoyun"],
+    unlocked:0,
+    completed:[],
+    equipment:[],
+    soundEnabled:true
+  };
+}
+function normalizeSaveData(candidate) {
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    throw new Error("存档内容不是有效对象");
+  }
+  const result = defaultSaveData();
+  const knownHeroIds = new Set(heroes.map(hero => hero.id));
+  const validTypes = new Set(["武器", "护甲", "鞋具", "器械"]);
+  const issues = [];
+
+  if (Number.isSafeInteger(candidate.gold) && candidate.gold >= 0 && candidate.gold <= 1000000000) {
+    result.gold = candidate.gold;
+  } else if (candidate.gold !== undefined) {
+    issues.push("金币数据无效，已恢复默认值");
+  }
+  if (typeof candidate.selected === "string" && knownHeroIds.has(candidate.selected)) {
+    result.selected = candidate.selected;
+  } else if (candidate.selected !== undefined) {
+    issues.push("主将数据无效，已恢复默认武将");
+  }
+  if (Array.isArray(candidate.owned)) {
+    result.owned = [...new Set(candidate.owned.filter(id => typeof id === "string" && knownHeroIds.has(id)))];
+    if (result.owned.length !== candidate.owned.length) issues.push("已过滤无效武将记录");
+  } else if (candidate.owned !== undefined) {
+    issues.push("武将列表无效，已恢复默认队伍");
+  }
+  if (!result.owned.length) result.owned = ["zhaoyun"];
+  if (!result.owned.includes(result.selected)) result.selected = result.owned[0];
+
+  if (Number.isSafeInteger(candidate.unlocked) && candidate.unlocked >= 0 && candidate.unlocked < levels.length) {
+    result.unlocked = candidate.unlocked;
+  } else if (candidate.unlocked !== undefined) {
+    issues.push("关卡进度无效，已恢复到安全范围");
+  }
+  if (Array.isArray(candidate.completed)) {
+    result.completed = [...new Set(candidate.completed.filter(index =>
+      Number.isSafeInteger(index) && index >= 0 && index < levels.length
+    ))];
+    if (result.completed.length !== candidate.completed.length) issues.push("已过滤无效通关记录");
+  } else if (candidate.completed !== undefined) {
+    issues.push("通关列表无效，已恢复为空");
+  }
+  if (Array.isArray(candidate.party)) {
+    result.party = [...new Set(candidate.party.filter(id => typeof id === "string" && result.owned.includes(id)))].slice(0, 3);
+    if (result.party.length !== candidate.party.length) issues.push("已过滤无效编队记录");
+  } else if (candidate.party !== undefined) {
+    issues.push("编队数据无效，已恢复默认编队");
+  } else {
+    result.party = [result.selected, ...result.owned.filter(id => id !== result.selected).slice(0, 2)];
+  }
+  if (!result.party.length) result.party = [result.selected];
+  if (!result.party.includes(result.selected)) result.selected = result.party[0];
+  if (typeof candidate.soundEnabled === "boolean") {
+    result.soundEnabled = candidate.soundEnabled;
+  } else if (candidate.soundEnabled !== undefined) {
+    issues.push("音频设置无效，已恢复默认设置");
+  }
+  if (Array.isArray(candidate.equipment)) {
+    const seenIds = new Set();
+    result.equipment = candidate.equipment.slice(0, 500).reduce((items, item, index) => {
+      if (!item || typeof item !== "object" || Array.isArray(item) ||
+          typeof item.name !== "string" || !item.name.trim() ||
+          !validTypes.has(item.type) || !Number.isFinite(item.bonus) ||
+          item.bonus < 0 || item.bonus > 1000) {
+        issues.push("已过滤无效装备记录");
+        return items;
+      }
+      const baseId = typeof item.id === "string" && item.id.trim()
+        ? item.id.slice(0, 80)
+        : `gear-${index + 1}-${Number.isSafeInteger(item.level) ? item.level : index + 1}`;
+      let id = baseId, suffix = 1;
+      while (seenIds.has(id)) id = `${baseId}-${suffix++}`;
+      seenIds.add(id);
+      const level = Number.isSafeInteger(item.level) && item.level > 0 && item.level <= levels.length
+        ? item.level : 0;
+      if (item.equipped !== undefined && typeof item.equipped !== "boolean") {
+        issues.push("装备状态无效，已默认穿戴");
+      }
+      items.push({
+        id,
+        name:item.name.trim().slice(0, 80),
+        type:item.type,
+        bonus:item.bonus,
+        level,
+        equipped:item.equipped !== false,
+        image:gearImages[item.name] || "gear-placeholder.svg"
+      });
+      if (item.image && item.image !== (gearImages[item.name] || "gear-placeholder.svg")) {
+        issues.push("装备图片路径已安全修正");
+      }
+      return items;
+    }, []);
+    if (candidate.equipment.length > 500) issues.push("已限制异常装备数量");
+  } else if (candidate.equipment !== undefined) {
+    issues.push("装备列表无效，已恢复为空");
+  }
+  if (candidate.version !== SAVE_SCHEMA_VERSION) issues.push("已兼容并升级旧版存档");
+  result.version = SAVE_SCHEMA_VERSION;
+  return { save:result, issues:[...new Set(issues)] };
+}
+function preserveRecoverySave(raw) {
+  try {
+    localStorage.setItem(`${SAVE_STORAGE_KEY}.recovery`, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function readInitialSave() {
+  let raw;
+  try {
+    raw = localStorage.getItem(SAVE_STORAGE_KEY);
+  } catch {
+    return { save:defaultSaveData(), issues:["无法读取本机存储；本次进度仅保留在内存中"], persistNeeded:false };
+  }
+  if (!raw) return { save:defaultSaveData(), issues:[], persistNeeded:false };
+  try {
+    const normalized = normalizeSaveData(JSON.parse(raw));
+    if (normalized.issues.length) {
+      const preserved = preserveRecoverySave(raw);
+      if (!preserved) normalized.issues.push("无法创建原存档恢复副本");
+      return { ...normalized, persistNeeded:preserved };
+    }
+    return { ...normalized, persistNeeded:false };
+  } catch {
+    const preserved = preserveRecoverySave(raw);
+    return {
+      save:defaultSaveData(),
+      issues:[preserved
+        ? "本机存档损坏，已保留损坏副本并载入新存档"
+        : "本机存档损坏，无法备份原数据；已载入新存档，请立即导出备份"],
+      persistNeeded:preserved
+    };
+  }
+}
+const loadedSave = readInitialSave();
+let save = loadedSave.save;
+let saveStatusMessage = loadedSave.issues.join("；");
 let currentLevel = 0, heroX = 12, heroY = 78, heroHp = 220, enemies = [], battleRunning = false, keys = {};
 let battlePaused = false, battlePausedAt = null, battleTimeOffset = 0, battleFrameId = 0, battleFinishPending = false;
-let battleCountdownActive = false, battleCountdownTimer = 0;
+let battleCountdownActive = false, battleCountdownPaused = false, battleCountdownTimer = 0;
+let battleCountdownStep = 0, battleCountdownRemaining = 700, battleCountdownDeadline = 0;
 let mainSkillReadyAt = 0, minorSkillReadyAt = 0, attackReadyAt = 0, lastFrameAt = 0;
+let lastCooldownRefreshAt = 0, lastCooldownDisplay = "";
 let dashReadyAt = 0, dashUntil = 0, dashX = 0, dashY = 0;
 let partyActors = [], partySwitchReadyAt = 0;
 let soundEnabled = save.soundEnabled !== false, audioContext = null, masterGain = null, musicGain = null, effectsGain = null;
 let musicTimer = 0, lastHitSoundAt = 0, musicNoiseBuffer = null, musicPhraseIndex = 0;
+let audioSuspendedForVisibility = false;
 const musicNodes = new Set();
 
 const $ = id => document.getElementById(id);
 
-function persist() { localStorage.setItem("sanguoSave", JSON.stringify(save)); }
-let equipmentMigrationNeeded = false;
-save.equipment.forEach((item, index) => {
-  if (!item || typeof item !== "object") return;
-  if (typeof item.id !== "string" || !item.id) {
-    item.id = `gear-${index + 1}-${item.level || index + 1}`;
-    equipmentMigrationNeeded = true;
+function updateSaveStatus(message) {
+  if (message !== undefined) saveStatusMessage = message;
+  const status = $("saveStatus");
+  if (!status) return;
+  status.textContent = saveStatusMessage;
+  status.hidden = !saveStatusMessage;
+}
+function persist() {
+  save.version = SAVE_SCHEMA_VERSION;
+  try {
+    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(save));
+    if (saveStatusMessage.includes("仅保留在内存中")) updateSaveStatus("");
+    return true;
+  } catch {
+    updateSaveStatus("无法写入本机存储；请导出存档备份并检查设备空间");
+    return false;
   }
-  if (typeof item.equipped !== "boolean") {
-    item.equipped = true;
-    equipmentMigrationNeeded = true;
+}
+if (loadedSave.issues.length) updateSaveStatus();
+if (loadedSave.persistNeeded) persist();
+let pendingImportedSave = null, importReader = null, modalReturnFocus = null, screenReturnFocus = null;
+function openAccessibleModal(modal, initialFocus) {
+  modalReturnFocus = document.activeElement;
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  initialFocus.focus();
+}
+function closeAccessibleModal(modal, restoreFocus) {
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  if (restoreFocus && modalReturnFocus && modalReturnFocus.isConnected) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
+function trapModalFocus(event) {
+  const modal = document.querySelector(".modal.open");
+  const pauseMenu = $("battlePauseMenu");
+  const container = modal || (!pauseMenu.hidden ? pauseMenu : null);
+  if (!container) return;
+  const focusable = [...container.querySelectorAll("button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex='-1'])")]
+    .filter(element => !element.hidden && element.getClientRects().length);
+  if (event.key === "Escape" && modal === $("saveImportModal")) {
+    event.preventDefault();
+    closeSaveImport(true);
+    return;
   }
-});
-if (equipmentMigrationNeeded) persist();
+  if (event.key !== "Tab" || !focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (!container.contains(document.activeElement)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+document.addEventListener("keydown", trapModalFocus, true);
+
+function exportSave() {
+  const backup = {
+    format:SAVE_BACKUP_FORMAT,
+    version:SAVE_SCHEMA_VERSION,
+    exportedAt:new Date().toISOString(),
+    save
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `sanguo-chibi-fire-save-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  updateSaveStatus("存档备份已导出为 JSON 文件");
+}
+function closeSaveImport(restoreFocus) {
+  if (importReader && importReader.readyState === FileReader.LOADING) importReader.abort();
+  importReader = null;
+  pendingImportedSave = null;
+  $("saveImportFile").value = "";
+  closeAccessibleModal($("saveImportModal"), restoreFocus);
+}
+function loadSaveImportFile(file) {
+  pendingImportedSave = null;
+  $("confirmSaveImport").disabled = true;
+  $("saveImportProgressBar").value = 0;
+  $("saveImportPreview").hidden = true;
+  $("saveImportWarning").hidden = true;
+  $("saveImportProgress").textContent = "正在读取存档文件…";
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    $("saveImportProgress").textContent = "文件超过 2 MB，未导入存档";
+    return;
+  }
+  importReader = new FileReader();
+  importReader.onprogress = event => {
+    if (!event.lengthComputable) return;
+    const percent = Math.round(event.loaded / event.total * 100);
+    $("saveImportProgressBar").value = percent;
+    $("saveImportProgress").textContent = `正在读取存档… ${percent}%`;
+  };
+  importReader.onerror = () => {
+    importReader = null;
+    $("saveImportProgress").textContent = "无法读取该文件，请选择有效的 JSON 存档";
+  };
+  importReader.onabort = () => { importReader = null; };
+  importReader.onload = event => {
+    importReader = null;
+    $("saveImportProgressBar").value = 100;
+    try {
+      const parsed = JSON.parse(String(event.target.result || ""));
+      const candidate = parsed && parsed.format === SAVE_BACKUP_FORMAT ? parsed.save : parsed;
+      const fields = ["gold", "selected", "owned", "party", "unlocked", "completed", "equipment", "soundEnabled"];
+      if (!candidate || typeof candidate !== "object" ||
+          !fields.some(field => Object.prototype.hasOwnProperty.call(candidate, field))) {
+        throw new Error("存档中没有可识别的游戏数据");
+      }
+      const normalized = normalizeSaveData(candidate);
+      pendingImportedSave = normalized.save;
+      $("saveImportProgress").textContent = "读取完成。请确认是否用此备份替换本机存档。";
+      $("saveImportPreview").textContent =
+        `备份内容：${normalized.save.gold} 金币 · 已推进至第 ${normalized.save.unlocked + 1} 关 · ` +
+        `已通关 ${normalized.save.completed.length} 关 · ${normalized.save.owned.length} 名武将 · ` +
+        `${normalized.save.equipment.length} 件装备`;
+      $("saveImportPreview").hidden = false;
+      if (normalized.issues.length) {
+        $("saveImportWarning").textContent = normalized.issues.join("；");
+        $("saveImportWarning").hidden = false;
+      }
+      $("confirmSaveImport").disabled = false;
+      $("confirmSaveImport").focus();
+    } catch (error) {
+      $("saveImportProgress").textContent = `存档无效：${error.message}`;
+    }
+  };
+  importReader.readAsText(file);
+}
+function confirmSaveImport() {
+  if (!pendingImportedSave) return;
+  save = pendingImportedSave;
+  soundEnabled = save.soundEnabled;
+  const savedLocally = persist();
+  if (audioContext && audioContext.state === "running") {
+    masterGain.gain.setTargetAtTime(soundEnabled ? .72 : 0, audioContext.currentTime, .04);
+    if (!soundEnabled) stopAudio();
+  }
+  renderAudioToggle();
+  renderMap();
+  closeSaveImport(false);
+  updateSaveStatus(savedLocally
+    ? "存档已导入并保存到本机设备"
+    : "存档已载入当前会话，但无法写入本机存储；请导出备份");
+  $("importSave").focus();
+}
 function gearTotals() {
   const totals = { weapon:0, armor:0, shoes:0, device:0 };
   save.equipment.forEach(item => {
@@ -209,61 +504,73 @@ function battleNow() {
   const wallNow = battlePausedAt === null ? Date.now() : battlePausedAt;
   return wallNow - battleTimeOffset;
 }
-function startBattleCountdown() {
-  const steps = ["3", "2", "1", "开始！"];
-  let step = 0;
-  const overlay = $("battleCountdown");
+const battleCountdownSteps = ["3", "2", "1", "开始！"];
+function showBattleCountdownStep() {
+  if (!battleCountdownActive || battlePaused || !$("battleScreen").classList.contains("active")) return;
   const number = $("battleCountdownNumber");
+  number.textContent = battleCountdownSteps[battleCountdownStep];
+  number.classList.toggle("is-start", battleCountdownStep === battleCountdownSteps.length - 1);
+  number.classList.remove("countdown-pop");
+  void number.offsetWidth;
+  number.classList.add("countdown-pop");
+  battleCountdownDeadline = Date.now() + battleCountdownRemaining;
+  battleCountdownTimer = window.setTimeout(advanceBattleCountdown, battleCountdownRemaining);
+}
+function advanceBattleCountdown() {
+  battleCountdownTimer = 0;
+  if (!battleCountdownActive || battlePaused) return;
+  if (battleCountdownStep < battleCountdownSteps.length - 1) {
+    battleCountdownStep++;
+    battleCountdownRemaining = 700;
+    showBattleCountdownStep();
+    return;
+  }
+  battleCountdownActive = false;
+  battleCountdownPaused = false;
+  $("battleCountdown").hidden = true;
+  $("battleCountdown").setAttribute("aria-hidden", "true");
+  $("arena").classList.remove("battle-counting");
+  $("battlePauseButton").hidden = false;
+  battleRunning = true;
+  const startAt = battleNow();
+  let follower = 0;
+  partyActors.forEach(actor => {
+    if (actor.hero.id === save.selected) return;
+    follower++;
+    actor.attackReadyAt = startAt + 700 + follower * 350;
+    actor.skillReadyAt = startAt + 2800 + follower * 1500;
+  });
+  enemies.forEach((enemy, index) => {
+    enemy.nextAttackAt = startAt + 700 + index * 320;
+  });
+  lastFrameAt = startAt;
+  keys = {};
+  renderPartyHud();
+  renderAbilityCooldowns(true);
+  battleFrameId = requestAnimationFrame(gameLoop);
+}
+function startBattleCountdown() {
   battleCountdownActive = true;
-  overlay.hidden = false;
-  overlay.setAttribute("aria-hidden", "false");
+  battleCountdownPaused = false;
+  battleCountdownStep = 0;
+  battleCountdownRemaining = 700;
+  $("battleCountdown").hidden = false;
+  $("battleCountdown").setAttribute("aria-hidden", "false");
   $("battlePauseButton").hidden = true;
   $("arena").classList.add("battle-counting");
-  const showStep = () => {
-    if (!battleCountdownActive || !$("battleScreen").classList.contains("active")) return;
-    number.textContent = steps[step];
-    number.classList.toggle("is-start", step === steps.length - 1);
-    number.classList.remove("countdown-pop");
-    void number.offsetWidth;
-    number.classList.add("countdown-pop");
-    battleCountdownTimer = window.setTimeout(() => {
-      battleCountdownTimer = 0;
-      if (step < steps.length - 1) {
-        step++;
-        showStep();
-        return;
-      }
-      battleCountdownActive = false;
-      overlay.hidden = true;
-      overlay.setAttribute("aria-hidden", "true");
-      $("arena").classList.remove("battle-counting");
-      $("battlePauseButton").hidden = false;
-      battleRunning = true;
-      const startAt = battleNow();
-      let follower = 0;
-      partyActors.forEach(actor => {
-        if (actor.hero.id === save.selected) return;
-        follower++;
-        actor.attackReadyAt = startAt + 700 + follower * 350;
-        actor.skillReadyAt = startAt + 2800 + follower * 1500;
-      });
-      enemies.forEach((enemy, index) => {
-        enemy.nextAttackAt = startAt + 700 + index * 320;
-      });
-      lastFrameAt = startAt;
-      keys = {};
-      renderPartyHud();
-      renderAbilityCooldowns();
-      battleFrameId = requestAnimationFrame(gameLoop);
-    }, 700);
-  };
-  showStep();
+  showBattleCountdownStep();
 }
-function setBattlePaused(paused) {
-  if (!battleRunning || paused === battlePaused) return;
+function setBattlePaused(paused, automatic) {
+  if ((!battleRunning && !battleCountdownActive) || paused === battlePaused) return;
   if (paused) {
     battlePaused = true;
     battlePausedAt = Date.now();
+    if (battleCountdownActive) {
+      battleCountdownPaused = true;
+      battleCountdownRemaining = Math.max(0, battleCountdownDeadline - Date.now());
+      clearTimeout(battleCountdownTimer);
+      battleCountdownTimer = 0;
+    }
     cancelAnimationFrame(battleFrameId);
     battleFrameId = 0;
     keys = {};
@@ -271,7 +578,7 @@ function setBattlePaused(paused) {
     $("battlePauseMenu").hidden = false;
     $("battlePauseMenu").setAttribute("aria-hidden", "false");
     $("battlePauseButton").setAttribute("aria-expanded", "true");
-    $("resumeBattleButton").focus();
+    if (!automatic) $("resumeBattleButton").focus();
     renderPartyHud();
     return;
   }
@@ -282,7 +589,16 @@ function setBattlePaused(paused) {
   $("battlePauseMenu").hidden = true;
   $("battlePauseMenu").setAttribute("aria-hidden", "true");
   $("battlePauseButton").setAttribute("aria-expanded", "false");
-  $("battlePauseButton").focus();
+  if (!automatic) $("battlePauseButton").focus();
+  resumeBackgroundAudio();
+  if (battleCountdownActive) {
+    battleCountdownPaused = false;
+    $("battleCountdown").hidden = false;
+    $("battleCountdown").setAttribute("aria-hidden", "false");
+    $("battlePauseButton").hidden = true;
+    showBattleCountdownStep();
+    return;
+  }
   renderPartyHud();
   if (battleFinishPending) {
     battleFinishPending = false;
@@ -293,12 +609,14 @@ function setBattlePaused(paused) {
   battleFrameId = requestAnimationFrame(gameLoop);
 }
 function leaveBattle() {
-  $("resultModal").classList.remove("open");
+  if ($("resultModal").classList.contains("open")) closeAccessibleModal($("resultModal"), false);
   if (battleCountdownTimer) {
     clearTimeout(battleCountdownTimer);
     battleCountdownTimer = 0;
   }
   battleCountdownActive = false;
+  battleCountdownPaused = false;
+  battleCountdownRemaining = 700;
   cancelAnimationFrame(battleFrameId);
   battleFrameId = 0;
   battleRunning = false;
@@ -313,8 +631,15 @@ function leaveBattle() {
   $("battleCountdown").hidden = true;
   $("battleCountdown").setAttribute("aria-hidden", "true");
   $("arena").classList.remove("battle-counting");
+  $("effectsLayer").replaceChildren();
+  $("damageLayer").replaceChildren();
+  $("enemyLayer").replaceChildren();
+  $("allyLayer").replaceChildren();
+  $("heroUnit").classList.remove("walking", "facing-left", "dashing", "take-hit", "swinging", "thrusting", "skill-thrust");
+  $("arena").classList.remove("player-hit", "skill-flash");
   renderMap();
   showScreen("mapScreen");
+  focusCurrentLevel();
 }
 function selectedHero() { return heroes.find(h => h.id === save.selected) || heroes[0]; }
 function normalizeParty() {
@@ -528,9 +853,24 @@ function scheduleMusicPhrase() {
 }
 function ensureAudio() {
   if (!soundEnabled || !createAudioContext()) return false;
-  if (audioContext.state === "suspended") audioContext.resume();
+  if (audioContext.state === "suspended") resumeBackgroundAudio();
   if (!musicTimer) scheduleMusicPhrase();
   return true;
+}
+function resumeBackgroundAudio() {
+  if (!soundEnabled || !audioContext || audioContext.state !== "suspended") return;
+  audioContext.resume().then(() => {
+    audioSuspendedForVisibility = false;
+  }).catch(() => {
+    updateSaveStatus("浏览器暂未恢复音频；点击战乐按钮后可重新开启");
+  });
+}
+function suspendAudioForBackground() {
+  if (!audioContext || audioContext.state !== "running") return;
+  audioSuspendedForVisibility = true;
+  audioContext.suspend().catch(() => {
+    updateSaveStatus("浏览器未能暂停后台音频");
+  });
 }
 function stopAudio() {
   if (musicTimer) {
@@ -607,7 +947,7 @@ function toggleAudio() {
   if (soundEnabled) {
     if (createAudioContext()) {
       masterGain.gain.setTargetAtTime(.72, audioContext.currentTime, .04);
-      if (audioContext.state === "suspended") audioContext.resume();
+      if (audioContext.state === "suspended") resumeBackgroundAudio();
       scheduleMusicPhrase();
     }
   } else {
@@ -630,6 +970,7 @@ function renderMap() {
   map.style.gridTemplateRows = `repeat(${rowCount}, minmax(54px, 1fr))`;
   map.classList.toggle("extended", rowCount > 6);
   $("campaignLevelCount").textContent = `三国战役・${levels.length}关`;
+  $("campaignProgress").textContent = `已通关 ${save.completed.length} / ${levels.length} 关 · 当前推进至第 ${save.unlocked + 1} 关`;
   renderGearSummary();
   levels.forEach((level,i) => {
     const b = document.createElement("button");
@@ -642,6 +983,8 @@ function renderMap() {
     b.style.gridRow=String(row+1);
     b.disabled = i > save.unlocked;
     b.title=`${level.name} · ${level.year} · ${level.place}`;
+    b.setAttribute("aria-label", `第 ${i + 1} 关：${level.name}，${level.year}，${level.place}${save.completed.includes(i) ? "，已通关" : i === save.unlocked ? "，当前关卡" : i < save.unlocked ? "，已解锁" : "，未解锁"}`);
+    if (i === save.unlocked) b.setAttribute("aria-current", "step");
     b.innerHTML = `<div><strong>${i+1}</strong><span>${level.year}<br>${level.name}</span></div>`;
     b.onclick = () => {
       if(i>save.unlocked)return;
@@ -651,6 +994,10 @@ function renderMap() {
     map.appendChild(b);
   });
   updateSelectedCard();
+}
+function focusCurrentLevel() {
+  const target = $("levelMap").querySelector(".level-node.current") || $("levelMap").querySelector(".level-node.unlocked");
+  if (target) target.focus();
 }
 
 function updateSelectedCard() {
@@ -740,11 +1087,21 @@ function togglePartyMember(id) {
 }
 
 function startBattle() {
+  cancelAnimationFrame(battleFrameId);
+  battleFrameId = 0;
+  $("effectsLayer").replaceChildren();
+  $("damageLayer").replaceChildren();
+  $("enemyLayer").replaceChildren();
+  $("allyLayer").replaceChildren();
+  $("arena").classList.remove("player-hit", "skill-flash");
+  $("heroUnit").classList.remove("walking", "facing-left", "dashing", "take-hit", "swinging", "thrusting", "skill-thrust");
   const sprites = spriteFiles;
   showScreen("battleScreen");
   if (battleCountdownTimer) clearTimeout(battleCountdownTimer);
   battleCountdownTimer = 0;
   battleCountdownActive = false;
+  battleCountdownPaused = false;
+  battleCountdownRemaining = 700;
   battleRunning = false;
   keys = {};
   const party = normalizeParty();
@@ -765,6 +1122,8 @@ function startBattle() {
   arenaWidth = $("arena").clientWidth;
   $("battleLevel").textContent = levelOrdinals[currentLevel]+"关";
   $("battleName").textContent = level.name;
+  $("battleLocation").textContent = `${level.year} · ${level.place}`;
+  $("battleProgress").textContent = `战役进度 ${save.completed.length} / ${levels.length}`;
   $("rewardGold").textContent = level.reward;
   partyActors = party.map(id => {
     const hero = heroes.find(member => member.id === id);
@@ -805,9 +1164,12 @@ function startBattle() {
   $("heroUnit").classList.remove("dashing");
   mainSkillReadyAt=0;
   minorSkillReadyAt=0;
+  lastCooldownRefreshAt=0;
+  lastCooldownDisplay="";
   renderPartyHud(true);
-  renderAbilityCooldowns();
+  renderAbilityCooldowns(true);
   startBattleCountdown();
+  $("leaveBattle").focus();
 }
 
 function renderActorAppearance(element, hero) {
@@ -972,12 +1334,15 @@ function gameLoop(){
     heroX=Math.max(3,Math.min(90,heroX+dashX*.045*delta));
     heroY+=dashY*.45*delta;
   }else{
+    const moveX = Number(Boolean(keys.d)) - Number(Boolean(keys.a));
+    const moveY = Number(Boolean(keys.w)) - Number(Boolean(keys.s));
+    const diagonalScale = moveX && moveY ? Math.SQRT1_2 : 1;
     if(keys.a&&!keys.d)$("heroUnit").classList.add("facing-left");
     else if(keys.d&&!keys.a)$("heroUnit").classList.remove("facing-left");
-    if(keys.a)heroX=Math.max(3,heroX-stats.speed*.42*frameScale);
-    if(keys.d)heroX=Math.min(90,heroX+stats.speed*.42*frameScale);
-    if(keys.w)heroY+=stats.speed*1.8*frameScale;
-    if(keys.s)heroY-=stats.speed*1.8*frameScale;
+    if(keys.a)heroX=Math.max(3,heroX-stats.speed*.42*frameScale*diagonalScale);
+    if(keys.d)heroX=Math.min(90,heroX+stats.speed*.42*frameScale*diagonalScale);
+    if(keys.w)heroY+=stats.speed*1.8*frameScale*diagonalScale;
+    if(keys.s)heroY-=stats.speed*1.8*frameScale*diagonalScale;
   }
   heroY=Math.max(68,Math.min($("arena").clientHeight*.42,heroY));
   $("heroUnit").classList.toggle("walking",h.id==="zhaoyun"&&(Math.abs(heroX-previousX)+Math.abs(heroY-previousY)>.01));
@@ -1045,6 +1410,7 @@ function useAllySkill(actor, target, now) {
     actor.hp += healed;
     actor.skillReadyAt = now + skillCooldownMs(hero, false);
     updateAllyElement(actor);
+    renderPartyHud();
     showDamageNumber("+" + healed, actor.x, actor.y + 150, "heal");
     playSoundEffect("heal");
     return true;
@@ -1119,6 +1485,7 @@ function damagePartyActor(actor, amount) {
   } else {
     updateAllyElement(actor);
   }
+  renderPartyHud();
   playHeroHurt(isActive ? $("heroUnit") : actor.el);
   showDamageNumber("-" + Math.round(actualDamage), actor.x, actor.y + 158, stats.damageReduction ? "player-guard" : "player-damage");
   if (actor.hp > 0) return;
@@ -1248,6 +1615,7 @@ function mainSkill(){
     const healed=Math.min(stats.maxHp-heroHp,Math.round(stats.maxHp*.35));
     heroHp+=healed;
     updateHeroHealth();
+    renderPartyHud();
     showDamageNumber("+"+healed,heroX+5,heroY+158,"heal");
   }
 }
@@ -1295,11 +1663,17 @@ function dash(){
   renderAbilityCooldowns();
 }
 
-function renderAbilityCooldowns(){
+function renderAbilityCooldowns(force){
   const now=battleNow();
+  if(!force&&now-lastCooldownRefreshAt<250)return;
+  lastCooldownRefreshAt=now;
   const main=Math.max(0,Math.ceil((mainSkillReadyAt-now)/1000));
   const minor=Math.max(0,Math.ceil((minorSkillReadyAt-now)/1000));
   const dodge=Math.max(0,Math.ceil((dashReadyAt-now)/1000));
+  const switchCooldown=Math.max(0,Math.ceil((partySwitchReadyAt-now)/1000));
+  const display=[main,minor,dodge,switchCooldown,save.selected].join(":");
+  if(display===lastCooldownDisplay)return;
+  lastCooldownDisplay=display;
   $("mainSkillCooldown").textContent=main?`${main}秒`:"就绪";
   $("minorSkillCooldown").textContent=minor?`${minor}秒`:"就绪";
   $("dashCooldown").textContent=dodge?`${dodge}秒`:"就绪";
@@ -1445,15 +1819,22 @@ function finishBattle(won){
     $("lootBox").innerHTML="<strong>损兵后可重新挑战本关</strong>";
     $("nextLevel").style.display="none";
   }
-  $("resultModal").classList.add("open");
-  $("resultModal").setAttribute("aria-hidden","false");
+  openAccessibleModal($("resultModal"),won&&currentLevel<levels.length-1?$("nextLevel"):$("resultMap"));
 }
 
-$("openHeroes").onclick=()=>{renderHeroes();showScreen("heroScreen");};
-$("openEquipment").onclick=()=>{renderEquipment();showScreen("equipmentScreen");};
+$("openHeroes").onclick=()=>{screenReturnFocus=$("openHeroes");renderHeroes();showScreen("heroScreen");$("closeHeroes").focus();};
+$("openEquipment").onclick=()=>{screenReturnFocus=$("openEquipment");renderEquipment();showScreen("equipmentScreen");$("closeEquipment").focus();};
 $("audioToggle").onclick=toggleAudio;
-$("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");};
-$("closeEquipment").onclick=()=>{renderMap();showScreen("mapScreen");};
+$("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");if(screenReturnFocus)screenReturnFocus.focus();};
+$("closeEquipment").onclick=()=>{renderMap();showScreen("mapScreen");if(screenReturnFocus)screenReturnFocus.focus();};
+$("exportSave").onclick=exportSave;
+$("importSave").onclick=()=>$("saveImportFile").click();
+$("saveImportFile").addEventListener("change",event=>{
+  openAccessibleModal($("saveImportModal"),$("cancelSaveImport"));
+  loadSaveImportFile(event.target.files && event.target.files[0]);
+});
+$("cancelSaveImport").onclick=()=>closeSaveImport(true);
+$("confirmSaveImport").onclick=confirmSaveImport;
 $("leaveBattle").onclick=leaveBattle;
 $("battlePauseButton").onclick=()=>setBattlePaused(!battlePaused);
 $("resumeBattleButton").onclick=()=>setBattlePaused(false);
@@ -1463,12 +1844,21 @@ $("skillButton").onclick=mainSkill;
 $("minorSkillButton").onclick=minorSkill;
 $("dashButton").onclick=dash;
 $("arena").addEventListener("mousedown",event=>{
-  if(event.button!==0||event.target.closest(".controls-panel,.party-hud"))return;
+  if(event.button!==0||event.target.closest(".controls-panel,.party-hud,.battle-pause-button,.battle-pause-overlay,.battle-countdown,.battle-hud"))return;
   event.preventDefault();
   attack();
 });
-$("resultMap").onclick=()=>{$("resultModal").classList.remove("open");renderMap();showScreen("mapScreen");};
-$("nextLevel").onclick=()=>{$("resultModal").classList.remove("open");currentLevel=Math.min(currentLevel+1,levels.length-1);startBattle();};
+$("resultMap").onclick=()=>{
+  closeAccessibleModal($("resultModal"),false);
+  renderMap();
+  showScreen("mapScreen");
+  focusCurrentLevel();
+};
+$("nextLevel").onclick=()=>{
+  closeAccessibleModal($("resultModal"),false);
+  currentLevel=Math.min(currentLevel+1,levels.length-1);
+  startBattle();
+};
 document.querySelectorAll("[data-move]").forEach(button=>{
   const key=button.dataset.move;
   const begin=e=>{e.preventDefault();if(battleRunning&&!battlePaused)keys[key]=true;};
@@ -1483,21 +1873,37 @@ document.addEventListener("pointerdown",event=>{
 },{capture:true,once:true});
 window.addEventListener("keydown",e=>{
   ensureAudio();
-  if(e.key==="Escape"&&battleRunning){
+  if(e.key==="Escape"&&(battleRunning||battleCountdownActive)){
     e.preventDefault();
     setBattlePaused(!battlePaused);
     return;
   }
-  if(!battleRunning||battlePaused)return;
-  const key=e.key.toLowerCase();
+  const isEditingTarget=e.target instanceof Element&&e.target.closest("input,textarea,select,[contenteditable='true']");
+  if(!battleRunning||battlePaused||document.querySelector(".modal.open")||
+      !$("battlePauseMenu").hidden||isEditingTarget)return;
+  const keyMap={ArrowUp:"w",ArrowDown:"s",ArrowLeft:"a",ArrowRight:"d"};
+  const key=keyMap[e.key]||e.key.toLowerCase();
+  if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(key)||e.code==="Space")e.preventDefault();
   keys[key]=true;
-  if(key==="q")mainSkill();
-  if(key==="e")minorSkill();
-  if(/^[1-3]$/.test(e.key))switchPartyMember(Number(e.key)-1);
-  if(e.code==="Space"&&battleRunning){e.preventDefault();dash();}
+  if(!e.repeat&&key==="q")mainSkill();
+  if(!e.repeat&&key==="e")minorSkill();
+  if(!e.repeat&&/^[1-3]$/.test(e.key))switchPartyMember(Number(e.key)-1);
+  if(!e.repeat&&e.code==="Space"&&battleRunning)dash();
 });
-window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+window.addEventListener("keyup",e=>{
+  const keyMap={ArrowUp:"w",ArrowDown:"s",ArrowLeft:"a",ArrowRight:"d"};
+  keys[keyMap[e.key]||e.key.toLowerCase()]=false;
+});
 window.addEventListener("blur",()=>{keys={};});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    keys={};
+    if(battleRunning||battleCountdownActive)setBattlePaused(true,true);
+    suspendAudioForBackground();
+  }else if(!battlePaused&&audioSuspendedForVisibility){
+    resumeBackgroundAudio();
+  }
+});
 
 renderAudioToggle();
 renderMap();

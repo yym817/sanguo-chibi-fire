@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>三国：赤壁烽火</title>
-  <link rel="stylesheet" href="styles.css?v=classic-2d-6">
+  <link rel="stylesheet" href="styles.css?v=classic-2d-9">
 </head>
 <body>
   <main class="game-shell">
@@ -31,12 +31,17 @@
         <div>
           <span class="eyebrow">征战地图</span>
           <h2 id="campaignLevelCount">三国战役・32关</h2>
+          <p id="campaignProgress" class="campaign-progress"></p>
         </div>
         <div class="map-heading-actions">
+          <button id="exportSave" class="ink-button" type="button">导出存档</button>
+          <button id="importSave" class="ink-button" type="button">导入存档</button>
           <button id="openEquipment" class="ink-button">装备库</button>
           <button id="openHeroes" class="ink-button">武将营帐</button>
         </div>
       </div>
+      <p id="saveStatus" class="save-status" role="status" aria-live="polite" hidden></p>
+      <input id="saveImportFile" type="file" accept=".json,application/json" hidden tabindex="-1">
 
       <div class="battlefield">
         <div id="levelMap" class="level-map"></div>
@@ -59,6 +64,8 @@
         <div class="chapter">
           <span id="battleLevel">第一关</span>
           <strong id="battleName">长坂坡</strong>
+          <span id="battleLocation" class="chapter-meta">208年 · 当阳</span>
+          <span id="battleProgress" class="chapter-progress">战役进度 0 / 32</span>
         </div>
         <div class="battle-gold">奖励 <span class="coin">◆</span> <strong id="rewardGold">80</strong></div>
       </div>
@@ -149,7 +156,7 @@
     </section>
 
     <div id="resultModal" class="modal" aria-hidden="true">
-      <div class="modal-card">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
         <span id="resultMark" class="result-mark">胜</span>
         <p id="resultKicker">关卡完成</p>
         <h2 id="resultTitle">长坂坡已破</h2>
@@ -160,8 +167,21 @@
         </div>
       </div>
     </div>
+    <div id="saveImportModal" class="modal save-import-modal" aria-hidden="true">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="saveImportTitle" aria-describedby="saveImportProgress">
+        <h2 id="saveImportTitle">导入存档备份</h2>
+        <p id="saveImportProgress" class="save-import-progress" role="status" aria-live="polite">正在等待选择存档文件</p>
+        <progress id="saveImportProgressBar" max="100" value="0" aria-label="存档读取进度"></progress>
+        <p id="saveImportPreview" class="save-import-preview" hidden></p>
+        <p id="saveImportWarning" class="save-import-warning" hidden></p>
+        <div class="modal-actions">
+          <button id="cancelSaveImport" class="ink-button" type="button">取消</button>
+          <button id="confirmSaveImport" class="primary-button" type="button" disabled>确认导入</button>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <script src="game.js?v=classic-2d-8"></script>
+  <script src="game.js?v=classic-2d-9"></script>
 </body>
 </html>
