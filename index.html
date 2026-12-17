@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>三国：赤壁烽火</title>
-  <link rel="stylesheet" href="styles.css?v=hero-expansion-1">
+  <link rel="stylesheet" href="styles.css?v=audio-combat-1">
 </head>
 <body>
   <main class="game-shell">
@@ -16,10 +16,13 @@
           <p>逐鹿中原，名震天下</p>
         </div>
       </div>
-      <div class="wallet" aria-label="金币">
-        <span class="coin">◆</span>
-        <strong id="gold">0</strong>
-        <span>金币</span>
+      <div class="topbar-actions">
+        <button id="audioToggle" class="audio-toggle" type="button" aria-pressed="true" title="首次操作后播放背景音乐与音效">♫ 声音开启</button>
+        <div class="wallet" aria-label="金币">
+          <span class="coin">◆</span>
+          <strong id="gold">0</strong>
+          <span>金币</span>
+        </div>
       </div>
     </header>
 
@@ -119,6 +122,6 @@
     </div>
   </main>
 
-  <script src="game.js?v=hero-expansion-1"></script>
+  <script src="game.js?v=audio-combat-1"></script>
 </body>
 </html>

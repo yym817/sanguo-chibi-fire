@@ -53,11 +53,166 @@ let save = JSON.parse(localStorage.getItem("sanguoSave") || "null") || {
 let currentLevel = 0, heroX = 12, heroY = 78, heroHp = 220, enemies = [], battleRunning = false, keys = {};
 let mainSkillReadyAt = 0, minorSkillReadyAt = 0, attackReadyAt = 0, lastFrameAt = 0;
 let dashReadyAt = 0, dashUntil = 0, dashX = 0, dashY = 0;
+let soundEnabled = save.soundEnabled !== false, audioContext = null, masterGain = null, musicGain = null, effectsGain = null;
+let musicTimer = 0, lastHitSoundAt = 0;
+const musicNodes = new Set();
 
 const $ = id => document.getElementById(id);
 
 function persist() { localStorage.setItem("sanguoSave", JSON.stringify(save)); }
 function selectedHero() { return heroes.find(h => h.id === save.selected) || heroes[0]; }
+function renderAudioToggle() {
+  const button = $("audioToggle");
+  if (!(window.AudioContext || window.webkitAudioContext)) {
+    button.disabled = true;
+    button.title = "此浏览器不支持网页音频";
+  }
+  button.textContent = soundEnabled ? "♫ 声音开启" : "♫ 声音关闭";
+  button.classList.toggle("muted", !soundEnabled);
+  button.setAttribute("aria-pressed", String(soundEnabled));
+}
+function createAudioContext() {
+  if (audioContext) return true;
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    $("audioToggle").disabled = true;
+    $("audioToggle").title = "此浏览器不支持网页音频";
+    return false;
+  }
+  audioContext = new AudioContextConstructor();
+  masterGain = audioContext.createGain();
+  musicGain = audioContext.createGain();
+  effectsGain = audioContext.createGain();
+  masterGain.gain.value = soundEnabled ? .72 : 0;
+  musicGain.gain.value = .52;
+  effectsGain.gain.value = .8;
+  musicGain.connect(masterGain);
+  effectsGain.connect(masterGain);
+  masterGain.connect(audioContext.destination);
+  return true;
+}
+function addMusicTone(frequency, start, duration, volume, type) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  oscillator.connect(envelope);
+  envelope.connect(musicGain);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + .025);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  oscillator.onended = () => musicNodes.delete(oscillator);
+  musicNodes.add(oscillator);
+  oscillator.start(start);
+  oscillator.stop(start + duration + .04);
+}
+function scheduleMusicPhrase() {
+  if (!soundEnabled || !audioContext) return;
+  const start = audioContext.currentTime + .08;
+  const phraseSeconds = 4.7;
+  addMusicTone(73.42, start, phraseSeconds, .035, "sine");
+  addMusicTone(110, start, phraseSeconds, .014, "triangle");
+  const melody = [293.66, 392, 440, 523.25, 440, 392, 349.23, 293.66];
+  const beats = [0, .48, .98, 1.48, 2.12, 2.62, 3.12, 3.62];
+  melody.forEach((note, i) => {
+    const at = start + beats[i];
+    addMusicTone(note, at, .5, .038, "triangle");
+    if (i === 0 || i === 4) addMusicTone(note * 2, at + .015, .24, .009, "sine");
+  });
+  musicTimer = window.setTimeout(() => {
+    musicTimer = 0;
+    scheduleMusicPhrase();
+  }, phraseSeconds * 1000);
+}
+function ensureAudio() {
+  if (!soundEnabled || !createAudioContext()) return false;
+  if (audioContext.state === "suspended") audioContext.resume();
+  if (!musicTimer) scheduleMusicPhrase();
+  return true;
+}
+function stopAudio() {
+  if (musicTimer) {
+    clearTimeout(musicTimer);
+    musicTimer = 0;
+  }
+  if (!audioContext) return;
+  const now = audioContext.currentTime;
+  masterGain.gain.setTargetAtTime(0, now, .035);
+  musicNodes.forEach(node => node.stop());
+  musicNodes.clear();
+}
+function playTone(startFrequency, endFrequency, type, duration, volume) {
+  const start = audioContext.currentTime;
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(startFrequency, start);
+  oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  oscillator.connect(envelope);
+  envelope.connect(effectsGain);
+  oscillator.start(start);
+  oscillator.stop(start + duration + .02);
+}
+function playImpactNoise() {
+  const length = Math.floor(audioContext.sampleRate * .1);
+  const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) channel[i] = (Math.random() * 2 - 1) * (1 - i / length);
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const envelope = audioContext.createGain();
+  noise.buffer = buffer;
+  filter.type = "bandpass";
+  filter.frequency.value = 1100;
+  filter.Q.value = .7;
+  envelope.gain.setValueAtTime(.0001, audioContext.currentTime);
+  envelope.gain.exponentialRampToValueAtTime(.055, audioContext.currentTime + .006);
+  envelope.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + .09);
+  noise.connect(filter);
+  filter.connect(envelope);
+  envelope.connect(effectsGain);
+  noise.start();
+  noise.stop(audioContext.currentTime + .11);
+}
+function playSoundEffect(kind) {
+  if (!soundEnabled || !ensureAudio()) return;
+  if (kind === "hit") {
+    const now = performance.now();
+    if (lastHitSoundAt && now - lastHitSoundAt < 70) return;
+    lastHitSoundAt = now;
+  }
+  const patterns = {
+    swing: [[540, 230, "sawtooth", .14, .025]],
+    hit: [[180, 72, "square", .11, .045]],
+    hurt: [[105, 58, "sawtooth", .2, .045]],
+    skill: [[220, 660, "triangle", .32, .035], [440, 880, "sine", .24, .018]],
+    dash: [[380, 125, "triangle", .17, .022]],
+    roar: [[92, 48, "sawtooth", .28, .04]],
+    heal: [[440, 660, "sine", .3, .035], [587, 880, "sine", .38, .022]],
+    victory: [[392, 587, "triangle", .28, .03], [523, 784, "sine", .4, .02]],
+    defeat: [[260, 440, "triangle", .28, .032], [390, 590, "sine", .4, .018]]
+  };
+  (patterns[kind] || []).forEach(tone => playTone(...tone));
+  if (kind === "hit") playImpactNoise();
+}
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  save.soundEnabled = soundEnabled;
+  persist();
+  if (soundEnabled) {
+    if (createAudioContext()) {
+      masterGain.gain.setTargetAtTime(.72, audioContext.currentTime, .04);
+      if (audioContext.state === "suspended") audioContext.resume();
+      scheduleMusicPhrase();
+    }
+  } else {
+    stopAudio();
+  }
+  renderAudioToggle();
+}
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
@@ -325,6 +480,7 @@ function attack(){
   const h=selectedHero();
   const result=nearestEnemy();
   playHeroAttack("swinging");
+  playSoundEffect("swing");
   const target=result && result.distance<16 ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target){
@@ -341,6 +497,7 @@ function mainSkill(){
   }
   mainSkillReadyAt=Date.now()+h.skillCd*1000;
   playHeroAttack(h.id==="guanyu"?"swinging":"skill-thrust");
+  playSoundEffect(h.skillMode==="heal"?"heal":h.skillMode==="roar"?"roar":"skill");
   pulseArena();
   if(h.skillMode==="single"){
     const result=nearestEnemy();
@@ -374,6 +531,7 @@ function minorSkill(){
   const h=selectedHero();
   minorSkillReadyAt=Date.now()+h.minorSkillCd*1000;
   playHeroAttack("swinging");
+  playSoundEffect("swing");
   const result=nearestEnemy();
   const target=result && result.distance<(h.minorRange||24) ? result.enemy : null;
   spawnSlashEffect(target,"quick");
@@ -404,6 +562,7 @@ function dash(){
   const now=Date.now();
   dashUntil=now+220;
   dashReadyAt=now+3200;
+  playSoundEffect("dash");
   $("heroUnit").classList.add("dashing");
   setTimeout(()=>$("heroUnit").classList.remove("dashing"),240);
   renderAbilityCooldowns();
@@ -439,14 +598,17 @@ function playHeroHurt(){
   void hero.offsetWidth;
   hero.classList.add("take-hit");
   setTimeout(()=>hero.classList.remove("take-hit"),260);
+  pulseArena("hurt");
+  playSoundEffect("hurt");
 }
 
-function pulseArena(){
+function pulseArena(kind){
   const arena=$("arena");
-  arena.classList.remove("skill-flash");
+  const className=kind==="hurt"?"player-hit":"skill-flash";
+  arena.classList.remove(className);
   void arena.offsetWidth;
-  arena.classList.add("skill-flash");
-  setTimeout(()=>arena.classList.remove("skill-flash"),450);
+  arena.classList.add(className);
+  setTimeout(()=>arena.classList.remove(className),kind==="hurt"?220:450);
 }
 
 function spawnSlashEffect(enemy,variant){
@@ -468,8 +630,26 @@ function spawnSkillRing(enemy){
   setTimeout(()=>effect.remove(),650);
 }
 
+function spawnHitParticles(enemy,variant){
+  const count=variant==="main"?8:5;
+  for(let i=0;i<count;i++){
+    const angle=(Math.PI*2*i/count)+Math.random()*.35;
+    const distance=14+Math.random()*22;
+    const particle=document.createElement("div");
+    particle.className=`battle-effect hit-particle ${variant||""}`;
+    particle.style.left=enemy.x+"%";
+    particle.style.bottom=(enemy.y+120)+"px";
+    particle.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+    particle.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+    $("effectsLayer").appendChild(particle);
+    setTimeout(()=>particle.remove(),420);
+  }
+}
+
 function damageEnemy(enemy,amount,variant){
   enemy.hp-=amount;
+  playSoundEffect("hit");
+  spawnHitParticles(enemy,variant);
   const spark=document.createElement("div");
   spark.className=`battle-effect hit-spark ${variant||"normal"}`;
   spark.style.left=`${enemy.x}%`;
@@ -484,6 +664,7 @@ function damageEnemy(enemy,amount,variant){
   enemy.el.querySelector(".health span").style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
   if(enemy.hp<=0){
     enemy.alive=false;
+    playSoundEffect("defeat");
     enemy.el.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(35px)"}],{duration:300}).onfinish=()=>enemy.el.remove();
   }
   if(enemies.every(e=>!e.alive))setTimeout(()=>finishBattle(true),350);
@@ -492,6 +673,7 @@ function damageEnemy(enemy,amount,variant){
 function finishBattle(won){
   if(!battleRunning)return;
   battleRunning=false;
+  playSoundEffect(won?"victory":"defeat");
   if(won){
     if(!save.completed.includes(currentLevel)){
       save.completed.push(currentLevel); save.gold+=levels[currentLevel].reward;
@@ -517,6 +699,7 @@ function finishBattle(won){
 }
 
 $("openHeroes").onclick=()=>{renderHeroes();showScreen("heroScreen");};
+$("audioToggle").onclick=toggleAudio;
 $("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");};
 $("leaveBattle").onclick=()=>{$("resultModal").classList.remove("open");battleRunning=false;renderMap();showScreen("mapScreen");};
 $("attackButton").onclick=attack;
@@ -539,7 +722,11 @@ document.querySelectorAll("[data-move]").forEach(button=>{
   button.addEventListener("pointercancel",end);
   button.addEventListener("pointerleave",end);
 });
+document.addEventListener("pointerdown",event=>{
+  if(!event.target.closest("#audioToggle"))ensureAudio();
+},{capture:true,once:true});
 window.addEventListener("keydown",e=>{
+  ensureAudio();
   const key=e.key.toLowerCase();
   keys[key]=true;
   if(key==="q")mainSkill();
@@ -549,4 +736,5 @@ window.addEventListener("keydown",e=>{
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener("blur",()=>{keys={};});
 
+renderAudioToggle();
 renderMap();
