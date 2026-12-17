@@ -508,7 +508,7 @@ window.addEventListener("keydown",e=>{
   keys[key]=true;
   if(key==="q")mainSkill();
   if(key==="e")minorSkill();
-  if(e.code==="Space"){e.preventDefault();dash();}
+  if(e.code==="Space"&&battleRunning){e.preventDefault();dash();}
 });
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener("blur",()=>{keys={};});
