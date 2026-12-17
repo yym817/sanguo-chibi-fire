@@ -383,7 +383,7 @@ function confirmSaveImport() {
   updateSaveStatus(savedLocally
     ? "存档已导入并保存到本机设备"
     : "存档已载入当前会话，但无法写入本机存储；请导出备份");
-  $("importSave").focus();
+  focusCurrentLevel();
 }
 function gearTotals() {
   const totals = { weapon:0, armor:0, shoes:0, device:0 };
@@ -1827,8 +1827,6 @@ $("openEquipment").onclick=()=>{screenReturnFocus=$("openEquipment");renderEquip
 $("audioToggle").onclick=toggleAudio;
 $("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");if(screenReturnFocus)screenReturnFocus.focus();};
 $("closeEquipment").onclick=()=>{renderMap();showScreen("mapScreen");if(screenReturnFocus)screenReturnFocus.focus();};
-$("exportSave").onclick=exportSave;
-$("importSave").onclick=()=>$("saveImportFile").click();
 $("saveImportFile").addEventListener("change",event=>{
   openAccessibleModal($("saveImportModal"),$("cancelSaveImport"));
   loadSaveImportFile(event.target.files && event.target.files[0]);
