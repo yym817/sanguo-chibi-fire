@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>三国：赤壁烽火</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=scene3d-5">
 </head>
 <body>
   <main class="game-shell">
@@ -16,10 +16,13 @@
           <p>逐鹿中原，名震天下</p>
         </div>
       </div>
-      <div class="wallet" aria-label="金币">
-        <span class="coin">◆</span>
-        <strong id="gold">0</strong>
-        <span>金币</span>
+      <div class="topbar-actions">
+        <button id="audioToggle" class="audio-toggle" type="button" aria-pressed="true" title="首次操作后播放背景音乐与音效">♫ 声音开启</button>
+        <div class="wallet" aria-label="金币">
+          <span class="coin">◆</span>
+          <strong id="gold">0</strong>
+          <span>金币</span>
+        </div>
       </div>
     </header>
 
@@ -27,7 +30,7 @@
       <div class="map-heading">
         <div>
           <span class="eyebrow">征战地图</span>
-          <h2>三国二十关</h2>
+          <h2 id="campaignLevelCount">三国战役・32关</h2>
         </div>
         <button id="openHeroes" class="ink-button">武将营帐</button>
       </div>
@@ -40,7 +43,8 @@
           <h3 id="selectedName">赵云</h3>
           <p id="selectedTitle">常山赵子龙</p>
           <div id="heroStats" class="hero-stats"></div>
-          <button id="startLevel" class="primary-button">进入关卡</button>
+          <p id="partyRoster" class="party-roster"></p>
+          <p class="level-hint">点击已解锁的关卡数字，立即出战</p>
         </aside>
       </div>
     </section>
@@ -52,19 +56,37 @@
           <span id="battleLevel">第一关</span>
           <strong id="battleName">长坂坡</strong>
         </div>
-        <div class="battle-gold">奖励 <span class="coin">◆</span> <strong id="rewardGold">80</strong></div>
+        <div class="battle-hud-actions">
+          <button id="sceneMode" class="scene-mode" type="button" aria-pressed="true" title="切换到经典 2D 战场">3D 视角</button>
+          <div class="battle-gold">奖励 <span class="coin">◆</span> <strong id="rewardGold">80</strong></div>
+        </div>
       </div>
 
       <div class="arena" id="arena">
         <div class="mist"></div>
+        <div id="partyHud" class="party-hud" aria-label="出战小队">
+          <div id="partySwitchSlots" class="party-switch-slots"></div>
+          <span id="partySwitchStatus" class="party-switch-status"></span>
+        </div>
         <div class="hero-unit unit" id="heroUnit">
           <div class="health"><span id="heroHealth"></span></div>
           <div class="unit-name" id="heroUnitName">赵云</div>
           <div class="unit-body"><img class="hero-model" src="zhaoyun.svg" alt="赵云银甲持枪形象"></div>
+          <span class="hero-sword" aria-hidden="true"><i></i></span>
         </div>
+        <div id="allyLayer"></div>
         <div id="enemyLayer"></div>
         <div id="effectsLayer" aria-hidden="true"></div>
         <div id="damageLayer"></div>
+        <button id="battlePauseButton" class="battle-pause-button" type="button" aria-expanded="false" aria-controls="battlePauseMenu">Ⅱ 暂停</button>
+        <div id="battlePauseMenu" class="battle-pause-overlay" hidden aria-hidden="true">
+          <section class="battle-pause-card" role="dialog" aria-modal="true" aria-labelledby="battlePauseTitle">
+            <span class="eyebrow">战斗暂停</span>
+            <h2 id="battlePauseTitle">整军待命</h2>
+            <button id="resumeBattleButton" class="primary-button" type="button">继续战斗</button>
+            <button id="exitPausedBattleButton" class="ink-button" type="button">退出本关</button>
+          </section>
+        </div>
         <div class="controls-panel">
           <div class="movement-pad" aria-label="移动方向">
             <button type="button" data-move="w" aria-label="向上移动">↑</button>
@@ -74,7 +96,7 @@
               <button type="button" data-move="d" aria-label="向右移动">→</button>
             </div>
           </div>
-          <div class="key-help"><kbd>W</kbd><kbd>S</kbd> 上下　<kbd>A</kbd><kbd>D</kbd> 左右<br>鼠标左键 普攻　<kbd>Q</kbd> 主技　<kbd>E</kbd> 小技　<kbd>Space</kbd> 闪避</div>
+          <div class="key-help"><kbd>W</kbd><kbd>S</kbd> 上下　<kbd>A</kbd><kbd>D</kbd> 左右<br>鼠标左键 普攻　<kbd>Q</kbd> 主技　<kbd>E</kbd> 小技　<kbd>Space</kbd> 闪避<br><kbd>1</kbd>–<kbd>3</kbd> 切换武将（5秒冷却）</div>
           <div class="action-buttons">
             <button id="attackButton" class="action-button attack" type="button" aria-label="鼠标左键普攻">
               <strong>左键</strong><span>普攻</span>
@@ -98,6 +120,7 @@
         <div>
           <span class="eyebrow">武将府</span>
           <h2>招募英杰</h2>
+          <p id="heroPartyCount" class="party-count"></p>
         </div>
         <button id="closeHeroes" class="ink-button">返回地图</button>
       </div>
@@ -116,20 +139,9 @@
         </div>
       </div>
     </div>
-    <div id="briefingModal" class="modal" aria-hidden="true">
-      <div class="modal-card briefing-card">
-        <span class="eyebrow">建安十三年・荆州风云</span>
-        <h2 id="briefingTitle">长坂坡：当阳追击</h2>
-        <p id="briefingStory" class="briefing-story"></p>
-        <p id="briefingNote" class="briefing-note"></p>
-        <div class="modal-actions">
-          <button id="briefingBack" class="ink-button">暂退地图</button>
-          <button id="briefingStart" class="primary-button">整军出发</button>
-        </div>
-      </div>
-    </div>
   </main>
 
-  <script src="game.js"></script>
+  <script src="scene3d.js?v=scene3d-5"></script>
+  <script src="game.js?v=scene3d-5"></script>
 </body>
 </html>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-labelledby="title desc">
+  <title id="title">诸葛亮人物模型</title>
+  <desc id="desc">原创写实风格矢量画像，着鹤氅纶巾，手持羽扇。</desc>
+  <defs>
+    <linearGradient id="robe" x1=".1" y1=".1" x2=".9" y2="1">
+      <stop stop-color="#f8f2d9"/><stop offset=".35" stop-color="#d9d4bd"/><stop offset=".72" stop-color="#aeb6b0"/><stop offset="1" stop-color="#697672"/>
+    </linearGradient>
+    <linearGradient id="robeDark" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9da99f"/><stop offset=".55" stop-color="#596761"/><stop offset="1" stop-color="#343f3b"/>
+    </linearGradient>
+    <linearGradient id="skin" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#f0d2ac"/><stop offset=".55" stop-color="#d2a27d"/><stop offset="1" stop-color="#855c49"/>
+    </linearGradient>
+    <linearGradient id="cap" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#292f31"/><stop offset=".45" stop-color="#56615e"/><stop offset="1" stop-color="#1f2527"/>
+    </linearGradient>
+    <linearGradient id="fan" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffdf0"/><stop offset=".5" stop-color="#e6dfc7"/><stop offset="1" stop-color="#b5ac91"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <ellipse cx="160" cy="280" rx="91" ry="11" fill="#222820" opacity=".22" filter="url(#shadow)"/>
+  <!-- Layered scholar's robe -->
+  <path d="M127 96Q99 103 83 126L54 224Q71 247 103 258L158 267L217 259Q249 244 265 220L231 126Q213 101 184 95Z" fill="url(#robe)" stroke="#4e5750" stroke-width="4"/>
+  <path d="M126 104Q107 126 102 160L82 230L113 242L135 157L153 128Z" fill="#e9e3cb" stroke="#7d8171" stroke-width="2"/>
+  <path d="M184 99Q214 114 222 153L245 226L211 242L186 159L166 128Z" fill="url(#robeDark)" stroke="#3d4945" stroke-width="3"/>
+  <path d="M126 117Q151 132 183 116L200 151L182 247L161 258L139 245L119 151Z" fill="url(#robe)" stroke="#59635d" stroke-width="3"/>
+  <path d="M144 131L161 144L177 130L171 171L160 184L148 169Z" fill="#d0c6a9" stroke="#746b56" stroke-width="2"/>
+  <path d="M160 145L160 252M139 171L125 226M184 167L202 225" fill="none" stroke="#f8f1d8" stroke-width="3" opacity=".72"/>
+  <path d="M107 239Q159 254 214 238M123 250Q160 263 196 248" fill="none" stroke="#b8995b" stroke-width="3"/>
+  <path d="M144 189L158 196L174 188L171 204L160 212L147 204Z" fill="#a88a52" stroke="#564833" stroke-width="2"/>
+  <circle cx="160" cy="200" r="4" fill="#ead698"/>
+  <!-- Sleeve and hands -->
+  <path d="M104 123Q83 125 73 145L57 181Q62 196 79 197L104 169L122 142Z" fill="url(#robe)" stroke="#525c55" stroke-width="4"/>
+  <path d="M213 123Q235 126 246 145L265 178Q260 192 245 197L219 168L199 140Z" fill="url(#robeDark)" stroke="#3d4945" stroke-width="4"/>
+  <path d="M72 180Q82 176 91 183L102 193L91 207Q77 203 68 194Z" fill="url(#skin)" stroke="#765945" stroke-width="2"/>
+  <path d="M243 181Q252 177 260 184L269 195L259 207Q245 204 237 194Z" fill="url(#skin)" stroke="#765945" stroke-width="2"/>
+  <!-- Feather fan -->
+  <path d="M84 190L57 104Q67 96 77 103L85 169L84 95Q96 88 104 97L94 169L112 104Q124 102 130 112L98 186Z" fill="url(#fan)" stroke="#776e59" stroke-width="2"/>
+  <path d="M84 190L60 108M84 190L81 102M84 190L108 108M84 190L126 116" stroke="#9e8d68" stroke-width="2"/>
+  <path d="M80 185Q87 196 95 187L90 201L82 202Z" fill="#9d7945" stroke="#584432" stroke-width="2"/>
+  <!-- Neck and face -->
+  <path d="M143 77L177 77L180 104Q161 116 140 101Z" fill="url(#skin)" stroke="#765744" stroke-width="3"/>
+  <path d="M132 45Q137 22 161 21Q185 23 190 47L185 75Q178 91 160 91Q141 88 134 72Z" fill="url(#skin)" stroke="#5d483b" stroke-width="3"/>
+  <path d="M137 43Q149 37 158 42M166 42Q178 37 185 44" fill="none" stroke="#473a33" stroke-width="3"/>
+  <path d="M143 51L154 51M169 51L180 50" stroke="#282927" stroke-width="3" stroke-linecap="round"/>
+  <path d="M162 49L157 63L164 65M151 72Q162 77 174 70" fill="none" stroke="#805844" stroke-width="2"/>
+  <path d="M144 81Q159 87 176 80" fill="none" stroke="#735443" stroke-width="2"/>
+  <path d="M148 81Q143 94 151 107L161 113L170 105Q176 93 171 81" fill="url(#robe)" stroke="#58615a" stroke-width="3"/>
+  <!-- Scholar's gauze cap -->
+  <path d="M127 45Q126 20 145 13L177 13Q196 22 193 47L181 43L174 32L160 42L146 31L138 45Z" fill="url(#cap)" stroke="#202729" stroke-width="4"/>
+  <path d="M136 39Q160 31 184 39M144 18L143 36M178 18L178 36" fill="none" stroke="#b8a875" stroke-width="2"/>
+  <path d="M143 18Q118 15 107 7Q132 5 154 12M179 18Q204 15 216 7Q194 5 171 12" fill="none" stroke="#31383a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="160" cy="36" r="4" fill="#c6a05a"/>
+  <!-- Robe embroidery -->
+  <path d="M111 218Q123 211 135 218M185 218Q198 211 210 218M116 230Q127 224 137 231M183 231Q195 224 205 230" fill="none" stroke="#c1a56c" stroke-width="2"/>
+</svg>

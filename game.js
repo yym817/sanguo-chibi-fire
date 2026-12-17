@@ -1,6 +1,9 @@
 const heroes = [
-  { id:"zhaoyun", name:"赵云", title:"常山赵子龙", char:"赵", price:0, hp:220, attack:24, speed:1.18, skill:"龙胆突刺", skillDesc:"挺枪冲阵，对一名敌人造成 2.2 倍伤害。", skillDamage:2.2, skillCd:8, minorSkill:"回马枪", minorSkillDesc:"迅速回身刺击，对近处敌人造成 1.15 倍伤害。", minorSkillDamage:1.15, minorSkillCd:5 },
-  { id:"zhugeliang", name:"诸葛亮", title:"卧龙先生", char:"亮", price:900, hp:170, attack:33, speed:1.02, skill:"八阵流火", skillDesc:"以火阵横扫战场，对所有敌人造成重创。", skillDamage:1.8, skillCd:10, minorSkill:"羽扇风刃", minorSkillDesc:"挥扇凝风，对近处一名敌人造成 1.25 倍伤害。", minorSkillDamage:1.25, minorSkillCd:6 }
+  { id:"zhaoyun", name:"赵云", title:"常山赵子龙", char:"赵", price:0, hp:220, attack:24, speed:1.18, skill:"龙胆突刺", skillDesc:"挺枪冲阵，对一名敌人造成 2.2 倍伤害。", skillMode:"single", skillDamage:2.2, skillCd:8, minorSkill:"回马枪", minorSkillDesc:"迅速回身刺击，对近处敌人造成 1.15 倍伤害。", minorSkillDamage:1.15, minorRange:24, minorSkillCd:5 },
+  { id:"zhugeliang", name:"诸葛亮", title:"卧龙先生", char:"亮", price:900, hp:170, attack:33, speed:1.02, skill:"八阵流火", skillDesc:"以火阵横扫战场，对所有敌人造成重创。", skillMode:"all", skillDamage:1.8, skillCd:10, minorSkill:"羽扇风刃", minorSkillDesc:"挥扇凝风，对近处一名敌人造成 1.25 倍伤害。", minorSkillDamage:1.25, minorRange:24, minorSkillCd:6 },
+  { id:"guanyu", name:"关羽", title:"美髯公", char:"关", price:550, hp:270, attack:30, speed:.96, skill:"青龙偃月", skillDesc:"挥动青龙刀横扫近处敌军，对范围内敌人造成 1.9 倍伤害。", skillMode:"sweep", skillRange:34, skillLane:100, skillDamage:1.9, skillCd:9, minorSkill:"拖刀斩", minorSkillDesc:"蓄势斩击近处敌人，造成 1.45 倍伤害。", minorSkillDamage:1.45, minorRange:30, minorSkillCd:5 },
+  { id:"zhangfei", name:"张飞", title:"燕人张翼德", char:"张", price:500, hp:300, attack:27, speed:.9, skill:"燕人怒喝", skillDesc:"怒喝震慑身边敌军，造成伤害并使其短暂停滞。", skillMode:"roar", skillRange:40, skillLane:115, stunDuration:1100, skillDamage:1.6, skillCd:10, minorSkill:"丈八突击", minorSkillDesc:"挺矛猛刺近处敌人，造成 1.4 倍伤害。", minorSkillDamage:1.4, minorRange:24, minorSkillCd:5 },
+  { id:"liubei", name:"刘备", title:"昭烈皇帝", char:"备", price:750, hp:245, attack:28, speed:1.04, skill:"仁德号令", skillDesc:"振奋军心，恢复自身 35% 最大生命。", skillMode:"heal", skillDamage:0, skillCd:12, minorSkill:"双股剑", minorSkillDesc:"双剑交错斩击近处敌人，造成 1.35 倍伤害。", minorSkillDamage:1.35, minorRange:28, minorSkillCd:5 }
 ];
 
 const levels = [
@@ -23,9 +26,21 @@ const levels = [
   { name:"武都阴平", place:"陇右", year:"229年", reward:400, enemies:8, boss:"郭淮" },
   { name:"祁山相持", place:"祁山", year:"231年", reward:420, enemies:9, boss:"司马懿" },
   { name:"五丈原", place:"渭水", year:"234年", reward:450, enemies:9, boss:"司马懿" },
-  { name:"剑阁拒魏", place:"剑阁", year:"263年", reward:500, enemies:9, boss:"钟会" }
+  { name:"剑阁拒魏", place:"剑阁", year:"263年", reward:500, enemies:9, boss:"钟会" },
+  { name:"绵竹鏖战", place:"绵竹", year:"263年", reward:520, enemies:9, boss:"邓艾" },
+  { name:"钟会之乱", place:"成都", year:"264年", reward:540, enemies:9, boss:"钟会" },
+  { name:"永安固守", place:"永安", year:"264年", reward:560, enemies:10, boss:"吴军先锋" },
+  { name:"晋吴决战", place:"建业", year:"280年", reward:600, enemies:10, boss:"孙皓" },
+  { name:"虎牢关", place:"虎牢关", year:"群雄试炼", reward:650, enemies:10, boss:"吕布" },
+  { name:"官渡鏖战", place:"官渡", year:"群雄试炼", reward:680, enemies:11, boss:"袁绍" },
+  { name:"长坂突围", place:"长坂坡", year:"群雄试炼", reward:710, enemies:11, boss:"曹操" },
+  { name:"华容追击", place:"华容道", year:"群雄试炼", reward:740, enemies:12, boss:"曹操" },
+  { name:"汉中争雄", place:"汉中", year:"群雄试炼", reward:770, enemies:12, boss:"夏侯渊" },
+  { name:"麦城绝境", place:"麦城", year:"群雄试炼", reward:810, enemies:13, boss:"吕蒙" },
+  { name:"夷陵烈火", place:"夷陵", year:"群雄试炼", reward:860, enemies:13, boss:"陆逊" },
+  { name:"名将擂台", place:"演武场", year:"群雄试炼", reward:920, enemies:14, boss:"吕布" }
 ];
-const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十"];
+const levelOrdinals=["第一","第二","第三","第四","第五","第六","第七","第八","第九","第十","第十一","第十二","第十三","第十四","第十五","第十六","第十七","第十八","第十九","第二十","第二十一","第二十二","第二十三","第二十四","第二十五","第二十六","第二十七","第二十八","第二十九","第三十","第三十一","第三十二"];
 
 const gears = [
   { name:"青钢长枪", bonus:3, type:"武器" },
@@ -37,6 +52,10 @@ const gears = [
 
 const spriteFiles = {
   zhaoyun:"zhaoyun.svg",
+  zhugeliang:"zhugeliang.svg",
+  liubei:"liubei.svg",
+  zhangfei:"zhangfei.svg",
+  guanyu:"guanyu.svg",
   soldier:"cao-soldier.svg",
   officer:"cao-officer.svg"
 };
@@ -44,13 +63,251 @@ let save = JSON.parse(localStorage.getItem("sanguoSave") || "null") || {
   gold: 160, selected:"zhaoyun", owned:["zhaoyun"], unlocked:0, completed:[], equipment:[]
 };
 let currentLevel = 0, heroX = 12, heroY = 78, heroHp = 220, enemies = [], battleRunning = false, keys = {};
+let battlePaused = false, battlePausedAt = null, battleTimeOffset = 0, battleFrameId = 0, battleFinishPending = false;
 let mainSkillReadyAt = 0, minorSkillReadyAt = 0, attackReadyAt = 0, lastFrameAt = 0;
 let dashReadyAt = 0, dashUntil = 0, dashX = 0, dashY = 0;
+let partyActors = [], partySwitchReadyAt = 0;
+let soundEnabled = save.soundEnabled !== false, audioContext = null, masterGain = null, musicGain = null, effectsGain = null;
+let musicTimer = 0, lastHitSoundAt = 0;
+const musicNodes = new Set();
 
 const $ = id => document.getElementById(id);
 
 function persist() { localStorage.setItem("sanguoSave", JSON.stringify(save)); }
+function battleNow() {
+  const wallNow = battlePausedAt === null ? Date.now() : battlePausedAt;
+  return wallNow - battleTimeOffset;
+}
+function setBattlePaused(paused) {
+  if (!battleRunning || paused === battlePaused) return;
+  if (paused) {
+    battlePaused = true;
+    battlePausedAt = Date.now();
+    cancelAnimationFrame(battleFrameId);
+    battleFrameId = 0;
+    keys = {};
+    $("arena").classList.add("battle-paused");
+    $("battlePauseMenu").hidden = false;
+    $("battlePauseMenu").setAttribute("aria-hidden", "false");
+    $("battlePauseButton").setAttribute("aria-expanded", "true");
+    $("resumeBattleButton").focus();
+    renderPartyHud();
+    return;
+  }
+  battleTimeOffset += Date.now() - battlePausedAt;
+  battlePausedAt = null;
+  battlePaused = false;
+  $("arena").classList.remove("battle-paused");
+  $("battlePauseMenu").hidden = true;
+  $("battlePauseMenu").setAttribute("aria-hidden", "true");
+  $("battlePauseButton").setAttribute("aria-expanded", "false");
+  $("battlePauseButton").focus();
+  renderPartyHud();
+  if (battleFinishPending) {
+    battleFinishPending = false;
+    finishBattle(true);
+    return;
+  }
+  lastFrameAt = battleNow();
+  battleFrameId = requestAnimationFrame(gameLoop);
+}
+function leaveBattle() {
+  $("resultModal").classList.remove("open");
+  cancelAnimationFrame(battleFrameId);
+  battleFrameId = 0;
+  battleRunning = false;
+  battlePaused = false;
+  battlePausedAt = null;
+  battleFinishPending = false;
+  keys = {};
+  $("arena").classList.remove("battle-paused");
+  $("battlePauseMenu").hidden = true;
+  $("battlePauseMenu").setAttribute("aria-hidden", "true");
+  $("battlePauseButton").setAttribute("aria-expanded", "false");
+  renderMap();
+  showScreen("mapScreen");
+}
 function selectedHero() { return heroes.find(h => h.id === save.selected) || heroes[0]; }
+function normalizeParty() {
+  let changed = false;
+  if (!Array.isArray(save.owned)) {
+    save.owned = ["zhaoyun"];
+    changed = true;
+  }
+  const owned = [...new Set(save.owned.filter(id => heroes.some(hero => hero.id === id)))];
+  if (!owned.length) owned.push("zhaoyun");
+  if (!Array.isArray(save.party)) {
+    const leader = owned.includes(save.selected) ? save.selected : owned[0];
+    save.party = [leader, ...owned.filter(id => id !== leader).slice(0, 2)];
+    changed = true;
+  } else {
+    const party = [...new Set(save.party.filter(id => owned.includes(id)))].slice(0, 3);
+    if (!party.length) party.push(owned[0]);
+    if (party.length !== save.party.length || party.some((id, index) => id !== save.party[index])) changed = true;
+    save.party = party;
+  }
+  if (!save.party.includes(save.selected)) {
+    save.selected = save.party[0];
+    changed = true;
+  }
+  if (changed) persist();
+  return save.party;
+}
+function activePartyActor() {
+  return partyActors.find(actor => actor.hero.id === save.selected) || partyActors[0];
+}
+function renderAudioToggle() {
+  const button = $("audioToggle");
+  if (!(window.AudioContext || window.webkitAudioContext)) {
+    button.disabled = true;
+    button.title = "此浏览器不支持网页音频";
+  }
+  button.textContent = soundEnabled ? "♫ 声音开启" : "♫ 声音关闭";
+  button.classList.toggle("muted", !soundEnabled);
+  button.setAttribute("aria-pressed", String(soundEnabled));
+}
+function createAudioContext() {
+  if (audioContext) return true;
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    $("audioToggle").disabled = true;
+    $("audioToggle").title = "此浏览器不支持网页音频";
+    return false;
+  }
+  audioContext = new AudioContextConstructor();
+  masterGain = audioContext.createGain();
+  musicGain = audioContext.createGain();
+  effectsGain = audioContext.createGain();
+  masterGain.gain.value = soundEnabled ? .72 : 0;
+  musicGain.gain.value = .52;
+  effectsGain.gain.value = .8;
+  musicGain.connect(masterGain);
+  effectsGain.connect(masterGain);
+  masterGain.connect(audioContext.destination);
+  return true;
+}
+function addMusicTone(frequency, start, duration, volume, type) {
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  oscillator.connect(envelope);
+  envelope.connect(musicGain);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + .025);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  oscillator.onended = () => musicNodes.delete(oscillator);
+  musicNodes.add(oscillator);
+  oscillator.start(start);
+  oscillator.stop(start + duration + .04);
+}
+function scheduleMusicPhrase() {
+  if (!soundEnabled || !audioContext) return;
+  const start = audioContext.currentTime + .08;
+  const phraseSeconds = 4.7;
+  addMusicTone(73.42, start, phraseSeconds, .035, "sine");
+  addMusicTone(110, start, phraseSeconds, .014, "triangle");
+  const melody = [293.66, 392, 440, 523.25, 440, 392, 349.23, 293.66];
+  const beats = [0, .48, .98, 1.48, 2.12, 2.62, 3.12, 3.62];
+  melody.forEach((note, i) => {
+    const at = start + beats[i];
+    addMusicTone(note, at, .5, .038, "triangle");
+    if (i === 0 || i === 4) addMusicTone(note * 2, at + .015, .24, .009, "sine");
+  });
+  musicTimer = window.setTimeout(() => {
+    musicTimer = 0;
+    scheduleMusicPhrase();
+  }, phraseSeconds * 1000);
+}
+function ensureAudio() {
+  if (!soundEnabled || !createAudioContext()) return false;
+  if (audioContext.state === "suspended") audioContext.resume();
+  if (!musicTimer) scheduleMusicPhrase();
+  return true;
+}
+function stopAudio() {
+  if (musicTimer) {
+    clearTimeout(musicTimer);
+    musicTimer = 0;
+  }
+  if (!audioContext) return;
+  const now = audioContext.currentTime;
+  masterGain.gain.setTargetAtTime(0, now, .035);
+  musicNodes.forEach(node => node.stop());
+  musicNodes.clear();
+}
+function playTone(startFrequency, endFrequency, type, duration, volume) {
+  const start = audioContext.currentTime;
+  const oscillator = audioContext.createOscillator();
+  const envelope = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(startFrequency, start);
+  oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration);
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + .012);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  oscillator.connect(envelope);
+  envelope.connect(effectsGain);
+  oscillator.start(start);
+  oscillator.stop(start + duration + .02);
+}
+function playImpactNoise() {
+  const length = Math.floor(audioContext.sampleRate * .1);
+  const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) channel[i] = (Math.random() * 2 - 1) * (1 - i / length);
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const envelope = audioContext.createGain();
+  noise.buffer = buffer;
+  filter.type = "bandpass";
+  filter.frequency.value = 1100;
+  filter.Q.value = .7;
+  envelope.gain.setValueAtTime(.0001, audioContext.currentTime);
+  envelope.gain.exponentialRampToValueAtTime(.055, audioContext.currentTime + .006);
+  envelope.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + .09);
+  noise.connect(filter);
+  filter.connect(envelope);
+  envelope.connect(effectsGain);
+  noise.start();
+  noise.stop(audioContext.currentTime + .11);
+}
+function playSoundEffect(kind) {
+  if (!soundEnabled || !ensureAudio()) return;
+  if (kind === "hit") {
+    const now = performance.now();
+    if (lastHitSoundAt && now - lastHitSoundAt < 70) return;
+    lastHitSoundAt = now;
+  }
+  const patterns = {
+    swing: [[540, 230, "sawtooth", .14, .025]],
+    hit: [[180, 72, "square", .11, .045]],
+    hurt: [[105, 58, "sawtooth", .2, .045]],
+    skill: [[220, 660, "triangle", .32, .035], [440, 880, "sine", .24, .018]],
+    dash: [[380, 125, "triangle", .17, .022]],
+    roar: [[92, 48, "sawtooth", .28, .04]],
+    heal: [[440, 660, "sine", .3, .035], [587, 880, "sine", .38, .022]],
+    victory: [[392, 587, "triangle", .28, .03], [523, 784, "sine", .4, .02]],
+    defeat: [[260, 440, "triangle", .28, .032], [390, 590, "sine", .4, .018]]
+  };
+  (patterns[kind] || []).forEach(tone => playTone(...tone));
+  if (kind === "hit") playImpactNoise();
+}
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  save.soundEnabled = soundEnabled;
+  persist();
+  if (soundEnabled) {
+    if (createAudioContext()) {
+      masterGain.gain.setTargetAtTime(.72, audioContext.currentTime, .04);
+      if (audioContext.state === "suspended") audioContext.resume();
+      scheduleMusicPhrase();
+    }
+  } else {
+    stopAudio();
+  }
+  renderAudioToggle();
+}
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   $(id).classList.add("active");
@@ -58,9 +315,14 @@ function showScreen(id) {
 function renderWallet() { $("gold").textContent = save.gold; }
 
 function renderMap() {
+  normalizeParty();
   renderWallet();
   const map = $("levelMap");
   map.innerHTML = "";
+  const rowCount = Math.ceil(levels.length / 4);
+  map.style.gridTemplateRows = `repeat(${rowCount}, minmax(54px, 1fr))`;
+  map.classList.toggle("extended", rowCount > 6);
+  $("campaignLevelCount").textContent = `三国战役・${levels.length}关`;
   levels.forEach((level,i) => {
     const b = document.createElement("button");
     b.className = "level-node";
@@ -73,15 +335,21 @@ function renderMap() {
     b.disabled = i > save.unlocked;
     b.title=`${level.name} · ${level.year} · ${level.place}`;
     b.innerHTML = `<div><strong>${i+1}</strong><span>${level.year}<br>${level.name}</span></div>`;
-    b.onclick = () => { currentLevel=i; updateSelectedCard(); };
+    b.onclick = () => {
+      if(i>save.unlocked)return;
+      currentLevel=i;
+      startBattle();
+    };
     map.appendChild(b);
   });
   updateSelectedCard();
 }
 
 function updateSelectedCard() {
+  const party = normalizeParty();
   const h = selectedHero();
-  $("selectedPortrait").textContent = h.char;
+  $("selectedPortrait").innerHTML = `<img src="${spriteFiles[h.id]}" alt="${h.name}人物画像">`;
+  $("selectedPortrait").dataset.hero = h.id;
   $("selectedName").textContent = h.name;
   $("selectedTitle").textContent = h.title;
   $("heroStats").innerHTML = [
@@ -89,68 +357,124 @@ function updateSelectedCard() {
     ["攻击", h.attack, h.attack/33*100],
     ["速度", (h.speed*100|0)+"%", h.speed/1.18*100]
   ].map(s => `<div class="stat"><span>${s[0]}</span><div class="stat-bar"><i style="width:${Math.min(s[2],100)}%"></i></div><strong>${typeof s[1]==="number" ? s[1] : s[1]}</strong></div>`).join("");
-  const level = levels[currentLevel];
-  $("startLevel").textContent = `挑战「${level.name}」`;
+  $("partyRoster").textContent = `出战 ${party.length}/3：${party.map(id => heroes.find(hero => hero.id === id).name).join("、")}`;
 }
 
 function renderHeroes() {
+  const party = normalizeParty();
+  $("heroPartyCount").textContent = `当前队伍 ${party.length}/3 · 战场可切换操控武将`;
   $("heroCards").innerHTML = heroes.map(h => {
     const owned = save.owned.includes(h.id);
+    const inParty = party.includes(h.id);
+    const isLeader = save.selected === h.id;
     const stats = `
       <div class="hero-stats">
         <div class="stat"><span>生命</span><div class="stat-bar"><i style="width:${h.hp/220*100}%"></i></div><strong>${h.hp}</strong></div>
         <div class="stat"><span>攻击</span><div class="stat-bar"><i style="width:${h.attack/33*100}%"></i></div><strong>${h.attack}</strong></div>
         <div class="stat"><span>技能</span><div class="stat-bar"><i style="width:${h.speed/1.18*100}%"></i></div><strong>${h.speed}</strong></div>
       </div>`;
-    return `<article class="hero-card ${owned?"owned":""}">
-      <div class="portrait">${h.char}</div>
+    return `<article class="hero-card ${owned?"owned":""} ${inParty?"in-party":""}">
+      <div class="portrait" data-hero="${h.id}"><img src="${spriteFiles[h.id]}" alt="${h.name}人物画像"></div>
       <div>
-        <span class="eyebrow">${owned?"已招募":"未招募"}</span>
+        <span class="eyebrow">${inParty?(isLeader?"当前主将":"出战队员"):owned?"已招募":"未招募"}</span>
         <h3>${h.name}</h3>
         <p>${h.title}</p>
         ${stats}
         <p class="skill-copy"><strong>主技能：${h.skill}（冷却${h.skillCd}秒）</strong><br>${h.skillDesc}</p>
         <p class="skill-copy"><strong>小技能：${h.minorSkill}（冷却${h.minorSkillCd}秒）</strong><br>${h.minorSkillDesc}</p>
-        <button class="buy-button ${owned?"ink-button":"primary-button"}" data-hero="${h.id}">
-          ${owned?(save.selected===h.id?"正在出战":"选择武将"):`招募・${h.price} 金币`}
-        </button>
+        <div class="hero-actions">
+          <button class="buy-button ${owned?"ink-button":"primary-button"}" data-hero="${h.id}" ${owned&&!inParty?"disabled":""}>
+            ${owned?(inParty?(isLeader?"当前主将":"设为主将"):"尚未编队"):`招募・${h.price} 金币`}
+          </button>
+          ${owned?`<button class="party-toggle ink-button" data-party-toggle="${h.id}" ${!inParty&&party.length>=3||inParty&&party.length===1?"disabled":""}>${inParty?(party.length===1?"保留主将":"撤出队伍"):party.length<3?"编入队伍":"队伍已满"}</button>`:""}
+        </div>
       </div>
     </article>`;
   }).join("");
-  document.querySelectorAll("[data-hero]").forEach(btn => btn.onclick = () => chooseHero(btn.dataset.hero));
+  document.querySelectorAll(".buy-button[data-hero]").forEach(btn => btn.onclick = () => chooseHero(btn.dataset.hero));
+  document.querySelectorAll("[data-party-toggle]").forEach(btn => btn.onclick = () => togglePartyMember(btn.dataset.partyToggle));
 }
 
 function chooseHero(id) {
   const h = heroes.find(x => x.id===id);
+  const party = normalizeParty();
   if (!save.owned.includes(id)) {
     if (save.gold < h.price) { alert("金币不足，继续完成关卡获取赏金！"); return; }
     save.gold -= h.price; save.owned.push(id);
+    if (party.length < 3) {
+      party.push(id);
+      save.selected = id;
+    }
+  } else if (!party.includes(id)) {
+    return;
+  } else {
+    save.selected = id;
   }
-  save.selected = id; persist(); renderWallet(); renderHeroes(); updateSelectedCard();
+  persist(); renderWallet(); renderHeroes(); updateSelectedCard();
+}
+
+function togglePartyMember(id) {
+  const party = normalizeParty();
+  if (!save.owned.includes(id)) return;
+  if (party.includes(id)) {
+    if (party.length === 1) return;
+    save.party = party.filter(member => member !== id);
+    if (save.selected === id) save.selected = save.party[0];
+  } else {
+    if (party.length >= 3) return;
+    save.party.push(id);
+  }
+  persist();
+  renderHeroes();
+  updateSelectedCard();
 }
 
 function startBattle() {
   const sprites = spriteFiles;
-  $("briefingModal").classList.remove("open");
-  $("briefingModal").setAttribute("aria-hidden","true");
   showScreen("battleScreen");
-  const h = selectedHero(), level = levels[currentLevel];
-  heroX = 12; heroY = 78; heroHp = h.hp;
+  window.Sanguo3D.resize();
+  const party = normalizeParty();
+  battlePaused = false;
+  battlePausedAt = null;
+  battleTimeOffset = 0;
+  battleFinishPending = false;
+  $("battlePauseMenu").hidden = true;
+  $("battlePauseMenu").setAttribute("aria-hidden", "true");
+  $("battlePauseButton").setAttribute("aria-expanded", "false");
+  $("arena").classList.remove("battle-paused");
+  const level = levels[currentLevel];
+  heroX = 12; heroY = 78;
   arenaWidth = $("arena").clientWidth;
   $("battleLevel").textContent = levelOrdinals[currentLevel]+"关";
   $("battleName").textContent = level.name;
   $("rewardGold").textContent = level.reward;
-  $("heroUnitName").textContent = h.name;
-  $("mainSkillName").textContent=h.skill;
-  $("minorSkillName").textContent=h.minorSkill;
-  $("skillButton").title=`${h.skill}・冷却 ${h.skillCd} 秒`;
-  $("minorSkillButton").title=`${h.minorSkill}・冷却 ${h.minorSkillCd} 秒`;
-  const heroBody=$("heroUnit").querySelector(".unit-body");
-  if(h.id==="zhaoyun")heroBody.innerHTML=`<img class="hero-model" src="${sprites.zhaoyun}" alt="赵云骑白马、银甲持枪原创人物模型">`;
-  else heroBody.textContent=h.char;
-  $("heroUnit").style.left = heroX+"%";
-  $("heroUnit").style.bottom = heroY+"px";
+  partyActors = party.map(id => ({
+    hero: heroes.find(hero => hero.id === id),
+    hp: heroes.find(hero => hero.id === id).hp,
+    x: heroX, y: heroY, el: null,
+    attackReadyAt: 0, skillReadyAt: 0,
+    mainSkillReadyAt: 0, minorSkillReadyAt: 0
+  }));
+  partySwitchReadyAt = 0;
+  let follower = 0;
+  partyActors.forEach(actor => {
+    if (actor.hero.id === save.selected) return;
+    follower++;
+    actor.x = Math.max(3, Math.min(90, heroX + (follower === 1 ? -12 : 12)));
+    actor.y = Math.max(68, Math.min($("arena").clientHeight * .42, heroY + (follower === 1 ? 52 : -44)));
+    actor.attackReadyAt = battleNow() + 700 + follower * 350;
+    actor.skillReadyAt = battleNow() + 2800 + follower * 1500;
+  });
+  const active = activePartyActor();
+  heroX = active.x; heroY = active.y; heroHp = active.hp;
+  renderActiveHero(active);
+  $("allyLayer").innerHTML = "";
+  partyActors.filter(actor => actor !== active).forEach(createAllyActorElement);
   updateHeroHealth();
+  $("mainSkillName").textContent=active.hero.skill;
+  $("minorSkillName").textContent=active.hero.minorSkill;
+  $("skillButton").title=`${active.hero.skill}・冷却 ${active.hero.skillCd} 秒`;
+  $("minorSkillButton").title=`${active.hero.minorSkill}・冷却 ${active.hero.minorSkillCd} 秒`;
   createEnemies(sprites);
   battleRunning=true;
   lastFrameAt=0;
@@ -160,8 +484,116 @@ function startBattle() {
   $("heroUnit").classList.remove("dashing");
   mainSkillReadyAt=0;
   minorSkillReadyAt=0;
+  renderPartyHud(true);
   renderAbilityCooldowns();
-  requestAnimationFrame(gameLoop);
+  battleFrameId = requestAnimationFrame(gameLoop);
+}
+
+function renderActorAppearance(element, hero) {
+  const body = element.querySelector(".unit-body");
+  body.classList.remove("hero-glyph");
+  body.dataset.hero = hero.id;
+  if (hero.id === "zhaoyun") {
+    body.innerHTML = `<svg class="hero-model zhaoyun-model" viewBox="0 0 320 300" role="img" aria-label="${hero.name}银甲骑白马"><use href="zhaoyun.svg#zhaoyun-model"></use></svg>`;
+  } else {
+    body.innerHTML = `<img class="hero-model" src="${spriteFiles[hero.id]}" alt="${hero.name}人物模型">`;
+  }
+  element.querySelector(".unit-name").textContent = hero.name;
+}
+
+function renderActiveHero(actor) {
+  const element = $("heroUnit");
+  element.className = "hero-unit unit";
+  element.style.left = actor.x + "%";
+  element.style.bottom = actor.y + "px";
+  renderActorAppearance(element, actor.hero);
+  $("heroUnitName").textContent = actor.hero.name;
+  $("heroHealth").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+  $("mainSkillName").textContent = actor.hero.skill;
+  $("minorSkillName").textContent = actor.hero.minorSkill;
+  $("skillButton").title = `${actor.hero.skill}・冷却 ${actor.hero.skillCd} 秒`;
+  $("minorSkillButton").title = `${actor.hero.minorSkill}・冷却 ${actor.hero.minorSkillCd} 秒`;
+}
+
+function createAllyActorElement(actor) {
+  const element = document.createElement("div");
+  element.className = "unit hero-unit ally-unit";
+  element.innerHTML = `<div class="health"><span></span></div><div class="unit-name"></div><div class="unit-body"></div><span class="hero-sword" aria-hidden="true"><i></i></span>`;
+  renderActorAppearance(element, actor.hero);
+  actor.el = element;
+  $("allyLayer").appendChild(element);
+  updateAllyElement(actor);
+  return element;
+}
+
+function updateAllyElement(actor) {
+  if (!actor.el) return;
+  actor.el.style.left = actor.x + "%";
+  actor.el.style.bottom = actor.y + "px";
+  actor.el.style.setProperty("--depth-scale", String(Math.max(.78, 1 - (actor.y - 70) * .0011)));
+  actor.el.style.zIndex = String(Math.round(40 - actor.y * .08));
+  actor.el.querySelector(".health span").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+  actor.el.classList.toggle("defeated", actor.hp <= 0);
+}
+
+function renderPartyHud(force) {
+  const slots = $("partySwitchSlots");
+  const ids = partyActors.map(actor => actor.hero.id).join(",");
+  if (force || slots.dataset.partyIds !== ids) {
+    slots.dataset.partyIds = ids;
+    slots.innerHTML = partyActors.map((actor, index) =>
+      `<button class="party-slot" type="button" data-party-slot="${index}" aria-label="${actor.hero.name}，数字键 ${index + 1} 切换">
+        <kbd>${index + 1}</kbd><strong>${actor.hero.name}</strong><span class="party-health"><i></i></span><small></small>
+      </button>`
+    ).join("");
+    slots.querySelectorAll("[data-party-slot]").forEach(button => {
+      button.onclick = () => switchPartyMember(Number(button.dataset.partySlot));
+    });
+  }
+  const now = battleNow();
+  const cooldown = Math.max(0, Math.ceil((partySwitchReadyAt - now) / 1000));
+  partyActors.forEach((actor, index) => {
+    const button = slots.querySelector(`[data-party-slot="${index}"]`);
+    button.classList.toggle("active", actor.hero.id === save.selected);
+    button.setAttribute("aria-pressed", String(actor.hero.id === save.selected));
+    button.disabled = !battleRunning || battlePaused || actor.hero.id === save.selected || actor.hp <= 0 || partySwitchReadyAt > now;
+    button.querySelector(".party-health i").style.width = Math.max(0, actor.hp / actor.hero.hp * 100) + "%";
+    button.querySelector("small").textContent = actor.hp <= 0 ? "阵亡" : actor.hero.id === save.selected ? "玩家操控" : cooldown ? `AI托管 · ${cooldown}秒后` : "AI托管 · 可切换";
+  });
+  $("partySwitchStatus").textContent = cooldown
+    ? `切换冷却 ${cooldown} 秒`
+    : partyActors.length > 1 ? "点击武将或按 1–3 切换 · 冷却 5 秒" : "招募武将后可组成三人小队";
+}
+
+function switchPartyMember(index, automatic) {
+  const target = partyActors[index];
+  const outgoing = activePartyActor();
+  const now = battleNow();
+  if (!battleRunning || battlePaused || !target || target === outgoing || target.hp <= 0) return;
+  if (!automatic && partySwitchReadyAt > now) return;
+  outgoing.x = heroX; outgoing.y = heroY; outgoing.hp = heroHp;
+  outgoing.attackReadyAt = attackReadyAt;
+  outgoing.mainSkillReadyAt = mainSkillReadyAt;
+  outgoing.minorSkillReadyAt = minorSkillReadyAt;
+  outgoing.skillReadyAt = mainSkillReadyAt;
+  createAllyActorElement(outgoing);
+  if (outgoing.hp <= 0) outgoing.el.classList.add("defeated");
+  if (target.el) target.el.remove();
+  target.el = null;
+  save.selected = target.hero.id;
+  heroX = target.x; heroY = target.y; heroHp = target.hp;
+  attackReadyAt = target.attackReadyAt;
+  mainSkillReadyAt = Math.max(target.mainSkillReadyAt, target.skillReadyAt);
+  minorSkillReadyAt = target.minorSkillReadyAt;
+  dashUntil = 0;
+  $("heroUnit").classList.remove("dashing");
+  renderActiveHero(target);
+  updateHeroHealth();
+  partySwitchReadyAt = now + 5000;
+  persist();
+  renderPartyHud();
+  showDamageNumber(`上阵：${target.hero.name}`, heroX, heroY + 150, "heal");
+  renderAbilityCooldowns();
 }
 
 function createEnemies(sprites) {
@@ -171,6 +603,7 @@ function createEnemies(sprites) {
   for(let i=0;i<level.enemies;i++){
     const el=document.createElement("div");
     const boss=i===level.enemies-1;
+    const role=boss?"commander":i%4===1?"shield":i%3===0?"elite":"lancer";
     const columns=Math.ceil(level.enemies/2);
     const row=level.enemies<=3?0:Math.floor(i/columns);
     const x=level.enemies<=3?57+i*14:56+(i%columns)*(29/Math.max(columns-1,1));
@@ -187,9 +620,10 @@ function createEnemies(sprites) {
     const hp=(48+currentLevel*9)*(boss?2.2:(i%3===0?1.25:1));
     enemies.push({
       el,hp,maxHp:hp,x,y,alive:true,
-      boss,strong:!boss&&i%3===0,
-      nextAttackAt:Date.now()+700+i*320,
+      boss,role,strong:!boss&&i%3===0,
+      nextAttackAt:battleNow()+700+i*320,
       windupUntil:0,
+      stunnedUntil:0,
       orbitX:Math.cos(i/level.enemies*Math.PI*2)*12,
       laneOffset:Math.sin(i/level.enemies*Math.PI*2)*60
     });
@@ -203,54 +637,225 @@ function updateHeroHealth(){
 
 function gameLoop(){
   if(!battleRunning)return;
-  const now=Date.now();
+  if(battlePaused)return;
+  const now=battleNow();
   const delta=Math.min(now-(lastFrameAt||now),40);
   lastFrameAt=now;
   const h=selectedHero();
   const frameScale=delta/16.67;
+  const previousX=heroX,previousY=heroY;
   if(now<dashUntil){
+    if(dashX<0)$("heroUnit").classList.add("facing-left");
+    else if(dashX>0)$("heroUnit").classList.remove("facing-left");
     heroX=Math.max(3,Math.min(90,heroX+dashX*.045*delta));
     heroY+=dashY*.45*delta;
   }else{
+    if(keys.a&&!keys.d)$("heroUnit").classList.add("facing-left");
+    else if(keys.d&&!keys.a)$("heroUnit").classList.remove("facing-left");
     if(keys.a)heroX=Math.max(3,heroX-h.speed*.42*frameScale);
     if(keys.d)heroX=Math.min(90,heroX+h.speed*.42*frameScale);
     if(keys.w)heroY+=h.speed*1.8*frameScale;
     if(keys.s)heroY-=h.speed*1.8*frameScale;
   }
   heroY=Math.max(68,Math.min($("arena").clientHeight*.42,heroY));
+  $("heroUnit").classList.toggle("walking",h.id==="zhaoyun"&&(Math.abs(heroX-previousX)+Math.abs(heroY-previousY)>.01));
   $("heroUnit").style.left=heroX+"%";
   $("heroUnit").style.bottom=heroY+"px";
   $("heroUnit").style.setProperty("--depth-scale",String(Math.max(.78,1-(heroY-70)*.0011)));
   $("heroUnit").style.zIndex=String(Math.round(40-heroY*.08));
+  syncActivePartyActor();
+  partyActors.forEach(actor => {
+    if (actor.hero.id !== save.selected) updateAllyActor(actor, now, delta);
+  });
   renderAbilityCooldowns();
 
   enemies.forEach(e=>{
     if(!e.alive)return;
     updateEnemy(e,now,delta);
   });
-  requestAnimationFrame(gameLoop);
+  render3DScene(now);
+  battleFrameId=requestAnimationFrame(gameLoop);
+}
+
+function render3DScene(now) {
+  const actors = partyActors.filter(actor => actor.hp > 0).map(actor => {
+    const active = actor.hero.id === save.selected;
+    const element = active ? $("heroUnit") : actor.el;
+    return {
+      heroId: actor.hero.id,
+      kind: active ? "player" : "ally",
+      x: active ? heroX : actor.x,
+      y: active ? heroY : actor.y,
+      facingLeft: Boolean(element && element.classList.contains("facing-left")),
+      moving: Boolean(element && element.classList.contains("walking")),
+      attacking: Boolean(element && (element.classList.contains("swinging") || element.classList.contains("skill-thrust")))
+    };
+  });
+  const livingEnemies = enemies.filter(enemy => enemy.alive).map(enemy => ({
+    x: enemy.x,
+    y: enemy.y,
+    boss: enemy.boss,
+    role: enemy.role,
+    strong: enemy.strong,
+    moving: true,
+    attacking: enemy.windupUntil > now
+  }));
+  window.Sanguo3D.render(actors, livingEnemies, now);
+}
+
+function syncActivePartyActor() {
+  const actor = activePartyActor();
+  if (!actor) return;
+  actor.x = heroX; actor.y = heroY; actor.hp = heroHp;
+  actor.attackReadyAt = attackReadyAt;
+  actor.mainSkillReadyAt = mainSkillReadyAt;
+  actor.minorSkillReadyAt = minorSkillReadyAt;
+  actor.skillReadyAt = mainSkillReadyAt;
+}
+
+function nearestPartyTarget(enemy) {
+  let nearest = null, distance = Infinity;
+  partyActors.forEach(actor => {
+    if (actor.hp <= 0) return;
+    const x = actor.hero.id === save.selected ? heroX : actor.x;
+    const y = actor.hero.id === save.selected ? heroY : actor.y;
+    const d = Math.hypot((x - enemy.x) * 4, y - enemy.y);
+    if (d < distance) {
+      distance = d;
+      nearest = { actor, x, y };
+    }
+  });
+  return nearest;
+}
+
+function nearestEnemyForActor(actor) {
+  let nearest = null, distance = Infinity;
+  enemies.forEach(enemy => {
+    if (!enemy.alive) return;
+    const d = Math.hypot((enemy.x - actor.x) * 4, enemy.y - actor.y);
+    if (d < distance) {
+      distance = d;
+      nearest = { enemy, distance: d };
+    }
+  });
+  return nearest;
+}
+
+function useAllySkill(actor, target, now) {
+  const hero = actor.hero;
+  if (hero.skillMode === "heal") {
+    if (actor.hp >= hero.hp * .72) return false;
+    const healed = Math.min(hero.hp - actor.hp, Math.round(hero.hp * .35));
+    actor.hp += healed;
+    actor.skillReadyAt = now + hero.skillCd * 1000;
+    updateAllyElement(actor);
+    showDamageNumber("+" + healed, actor.x, actor.y + 150, "heal");
+    playSoundEffect("heal");
+    return true;
+  }
+  let targets = [];
+  if (hero.skillMode === "all") targets = enemies.filter(enemy => enemy.alive);
+  else if (hero.skillMode === "single") targets = target ? [target.enemy] : [];
+  else if (hero.skillMode === "sweep" || hero.skillMode === "roar") {
+    targets = enemies.filter(enemy => enemy.alive &&
+      Math.abs(enemy.x - actor.x) <= hero.skillRange &&
+      Math.abs(enemy.y - actor.y) <= hero.skillLane);
+  }
+  if (!targets.length) return false;
+  actor.skillReadyAt = now + hero.skillCd * 1000;
+  playHeroAttack(hero.skillMode === "sweep" ? "swinging" : "skill-thrust", actor.el);
+  playSoundEffect(hero.skillMode === "roar" ? "roar" : "skill");
+  targets.forEach(enemy => {
+    spawnSlashEffect(enemy, hero.skillMode === "sweep" ? "special" : "quick", actor);
+    if (hero.skillMode === "roar") {
+      spawnSkillRing(enemy);
+      enemy.stunnedUntil = now + hero.stunDuration;
+      enemy.el.classList.add("stunned");
+    }
+    damageEnemy(enemy, hero.attack * hero.skillDamage * .32, "main", actor);
+  });
+  return true;
+}
+
+function updateAllyActor(actor, now, delta) {
+  if (actor.hp <= 0 || !actor.el) return;
+  const result = nearestEnemyForActor(actor);
+  if (!result) return;
+  const previousX = actor.x, previousY = actor.y;
+  const target = result.enemy;
+  const dx = target.x - actor.x;
+  const dy = target.y - actor.y;
+  const destinationX = target.x + (dx < 0 ? 11 : -11);
+  const destinationY = target.y;
+  const speed = .018 * actor.hero.speed * delta;
+  if (Math.abs(destinationX - actor.x) > 1) {
+    actor.x += Math.sign(destinationX - actor.x) * Math.min(Math.abs(destinationX - actor.x), speed);
+  }
+  if (Math.abs(destinationY - actor.y) > 12) {
+    actor.y += Math.sign(destinationY - actor.y) * Math.min(Math.abs(destinationY - actor.y), .055 * delta);
+  }
+  actor.x = Math.max(3, Math.min(90, actor.x));
+  actor.y = Math.max(68, Math.min($("arena").clientHeight * .42, actor.y));
+  actor.el.classList.toggle("walking", actor.hero.id === "zhaoyun" && (Math.abs(actor.x - previousX) + Math.abs(actor.y - previousY) > .01));
+  actor.el.classList.toggle("facing-left", dx < 0);
+  actor.el.style.setProperty("--facing", dx < 0 ? "-1" : "1");
+  updateAllyElement(actor);
+
+  const closeEnough = Math.abs(dx) < 18 && Math.abs(dy) < 78;
+  if (now >= actor.skillReadyAt && useAllySkill(actor, result, now)) return;
+  if (closeEnough && now >= actor.attackReadyAt) {
+    actor.attackReadyAt = now + 1500;
+    playHeroAttack("swinging", actor.el);
+    spawnSlashEffect(target, "quick", actor);
+    damageEnemy(target, actor.hero.attack * .32, "normal", actor);
+  }
+}
+
+function damagePartyActor(actor, amount) {
+  actor.hp = Math.max(0, actor.hp - amount);
+  const isActive = actor.hero.id === save.selected;
+  if (isActive) {
+    heroHp = actor.hp;
+    updateHeroHealth();
+  } else {
+    updateAllyElement(actor);
+  }
+  playHeroHurt(isActive ? $("heroUnit") : actor.el);
+  showDamageNumber("-" + Math.round(amount), actor.x, actor.y + 158, "player-damage");
+  if (actor.hp > 0) return;
+  if (!isActive) return;
+  const replacement = partyActors.find(member => member !== actor && member.hp > 0);
+  if (replacement) switchPartyMember(partyActors.indexOf(replacement), true);
+  else finishBattle(false);
 }
 
 function updateEnemy(enemy,now,delta){
-  const dx=heroX-enemy.x;
-  const targetY=Math.max(68,Math.min($("arena").clientHeight*.42,heroY+enemy.laneOffset));
+  if(enemy.stunnedUntil>now){
+    enemy.el.classList.add("stunned");
+    if(enemy.windupUntil){
+      enemy.windupUntil=0;
+      enemy.el.classList.remove("winding-up");
+    }
+    return;
+  }
+  enemy.el.classList.remove("stunned");
+  const target=nearestPartyTarget(enemy);
+  if(!target)return;
+  const dx=target.x-enemy.x;
+  const targetY=Math.max(68,Math.min($("arena").clientHeight*.42,target.y+enemy.laneOffset));
   const lane=enemy.y-targetY;
   if(enemy.windupUntil){
     if(now<enemy.windupUntil)return;
     enemy.windupUntil=0;
     enemy.el.classList.remove("winding-up");
     enemy.nextAttackAt=now+1450;
-    if(now<dashUntil){
-      showDamageNumber("闪避",heroX+5,heroY+158,"dodge");
-    }else if(Math.abs(heroX-enemy.x)<18&&Math.abs(heroY-enemy.y)<78){
+    if(target.actor.hero.id===save.selected&&now<dashUntil){
+      showDamageNumber("闪避",target.x+5,target.y+158,"dodge");
+    }else if(Math.abs(target.x-enemy.x)<18&&Math.abs(target.y-enemy.y)<78){
       const damage=(7+currentLevel*.55)*(enemy.boss?1.8:enemy.strong?1.3:1);
-      heroHp=Math.max(0,heroHp-damage);
-      playHeroHurt();
-      updateHeroHealth();
-      showDamageNumber("-"+Math.round(damage),heroX+5,heroY+158,"player-damage");
-      if(heroHp<=0)finishBattle(false);
+      damagePartyActor(target.actor,damage);
     }else{
-      showDamageNumber("闪避",heroX+5,heroY+158,"dodge");
+      showDamageNumber("闪避",target.x+5,target.y+158,"dodge");
     }
     return;
   }
@@ -262,7 +867,7 @@ function updateEnemy(enemy,now,delta){
   }
 
   const moveX=0.009*delta*(enemy.boss?1.1:1);
-  const desiredX=Math.max(3,Math.min(90,heroX+enemy.orbitX));
+  const desiredX=Math.max(3,Math.min(90,target.x+enemy.orbitX));
   const gap=desiredX-enemy.x;
   if(Math.abs(gap)>1.2)enemy.x+=Math.sign(gap)*Math.min(Math.abs(gap),moveX);
   const moveY=0.085*delta;
@@ -295,11 +900,12 @@ function nearestEnemy(){
 }
 
 function attack(){
-  if(!battleRunning||Date.now()<attackReadyAt)return;
-  attackReadyAt=Date.now()+280;
+  if(!battleRunning||battlePaused||battleNow()<attackReadyAt)return;
+  attackReadyAt=battleNow()+280;
   const h=selectedHero();
   const result=nearestEnemy();
-  playHeroAttack("thrusting");
+  playHeroAttack("swinging");
+  playSoundEffect("swing");
   const target=result && result.distance<16 ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target){
@@ -308,33 +914,57 @@ function attack(){
 }
 
 function mainSkill(){
-  if(!battleRunning||Date.now()<mainSkillReadyAt)return;
+  if(!battleRunning||battlePaused||battleNow()<mainSkillReadyAt)return;
   const h=selectedHero();
-  mainSkillReadyAt=Date.now()+h.skillCd*1000;
-  playHeroAttack("skill-thrust");
+  if(h.skillMode==="heal"&&heroHp>=h.hp){
+    showDamageNumber("气血充盈",heroX+5,heroY+158,"heal");
+    return;
+  }
+  mainSkillReadyAt=battleNow()+h.skillCd*1000;
+  playHeroAttack(h.id==="guanyu"?"swinging":"skill-thrust");
+  playSoundEffect(h.skillMode==="heal"?"heal":h.skillMode==="roar"?"roar":"skill");
   pulseArena();
-  if(h.id==="zhaoyun"){
+  if(h.skillMode==="single"){
     const result=nearestEnemy();
     spawnSlashEffect(result?result.enemy:null,"special");
     if(result){damageEnemy(result.enemy,h.attack*h.skillDamage,"main");}
-  }else{
+  }else if(h.skillMode==="all"){
     enemies.forEach(e=>{if(e.alive){spawnSkillRing(e);damageEnemy(e,h.attack*h.skillDamage,"main");}});
+  }else if(h.skillMode==="sweep"||h.skillMode==="roar"){
+    const now=battleNow();
+    enemies.forEach(e=>{
+      if(!e.alive||Math.abs(e.x-heroX)>h.skillRange||Math.abs(e.y-heroY)>h.skillLane)return;
+      spawnSlashEffect(e,h.skillMode==="sweep"?"special":"quick");
+      if(h.skillMode==="roar"){
+        spawnSkillRing(e);
+        e.stunnedUntil=now+h.stunDuration;
+        e.el.classList.add("stunned");
+        showDamageNumber("震慑",e.x,e.y+178,"dodge");
+      }
+      damageEnemy(e,h.attack*h.skillDamage,"main");
+    });
+  }else if(h.skillMode==="heal"){
+    const healed=Math.min(h.hp-heroHp,Math.round(h.hp*.35));
+    heroHp+=healed;
+    updateHeroHealth();
+    showDamageNumber("+"+healed,heroX+5,heroY+158,"heal");
   }
 }
 
 function minorSkill(){
-  if(!battleRunning||Date.now()<minorSkillReadyAt)return;
+  if(!battleRunning||battlePaused||battleNow()<minorSkillReadyAt)return;
   const h=selectedHero();
-  minorSkillReadyAt=Date.now()+h.minorSkillCd*1000;
-  playHeroAttack("thrusting");
+  minorSkillReadyAt=battleNow()+h.minorSkillCd*1000;
+  playHeroAttack("swinging");
+  playSoundEffect("swing");
   const result=nearestEnemy();
-  const target=result && result.distance<24 ? result.enemy : null;
+  const target=result && result.distance<(h.minorRange||24) ? result.enemy : null;
   spawnSlashEffect(target,"quick");
   if(target)damageEnemy(target,h.attack*h.minorSkillDamage,"minor");
 }
 
 function dash(){
-  if(!battleRunning||Date.now()<dashReadyAt)return;
+  if(!battleRunning||battlePaused||battleNow()<dashReadyAt)return;
   let x=(keys.d?1:0)-(keys.a?1:0);
   let y=(keys.w?1:0)-(keys.s?1:0);
   if(x===0&&y===0){
@@ -354,16 +984,17 @@ function dash(){
   const length=Math.hypot(x,y)||1;
   dashX=x/length;
   dashY=y/length;
-  const now=Date.now();
+  const now=battleNow();
   dashUntil=now+220;
   dashReadyAt=now+3200;
+  playSoundEffect("dash");
   $("heroUnit").classList.add("dashing");
   setTimeout(()=>$("heroUnit").classList.remove("dashing"),240);
   renderAbilityCooldowns();
 }
 
 function renderAbilityCooldowns(){
-  const now=Date.now();
+  const now=battleNow();
   const main=Math.max(0,Math.ceil((mainSkillReadyAt-now)/1000));
   const minor=Math.max(0,Math.ceil((minorSkillReadyAt-now)/1000));
   const dodge=Math.max(0,Math.ceil((dashReadyAt-now)/1000));
@@ -376,37 +1007,51 @@ function renderAbilityCooldowns(){
   $("skillButton").classList.toggle("ready",main===0);
   $("minorSkillButton").classList.toggle("ready",minor===0);
   $("dashButton").classList.toggle("ready",dodge===0);
+  const active = activePartyActor();
+  if (active) {
+    active.attackReadyAt = attackReadyAt;
+    active.mainSkillReadyAt = mainSkillReadyAt;
+    active.minorSkillReadyAt = minorSkillReadyAt;
+    active.skillReadyAt = mainSkillReadyAt;
+  }
+  renderPartyHud();
 }
 
-function playHeroAttack(animationClass){
-  const hero=$("heroUnit");
-  hero.classList.remove("thrusting","skill-thrust");
+function playHeroAttack(animationClass,element){
+  const hero=element||$("heroUnit");
+  hero.classList.remove("swinging","thrusting","skill-thrust");
   void hero.offsetWidth;
   hero.classList.add(animationClass);
-  setTimeout(()=>hero.classList.remove(animationClass),animationClass==="skill-thrust"?420:260);
+  setTimeout(()=>hero.classList.remove(animationClass),animationClass==="skill-thrust"?420:320);
 }
 
-function playHeroHurt(){
-  const hero=$("heroUnit");
+function playHeroHurt(element){
+  const hero=element||$("heroUnit");
   hero.classList.remove("take-hit");
   void hero.offsetWidth;
   hero.classList.add("take-hit");
   setTimeout(()=>hero.classList.remove("take-hit"),260);
+  pulseArena("hurt");
+  playSoundEffect("hurt");
 }
 
-function pulseArena(){
+function pulseArena(kind){
   const arena=$("arena");
-  arena.classList.remove("skill-flash");
+  const className=kind==="hurt"?"player-hit":"skill-flash";
+  arena.classList.remove(className);
   void arena.offsetWidth;
-  arena.classList.add("skill-flash");
-  setTimeout(()=>arena.classList.remove("skill-flash"),450);
+  arena.classList.add(className);
+  setTimeout(()=>arena.classList.remove(className),kind==="hurt"?220:450);
 }
 
-function spawnSlashEffect(enemy,variant){
+function spawnSlashEffect(enemy,variant,attacker){
+  const sourceX=attacker?attacker.x:heroX;
+  const sourceY=attacker?attacker.y:heroY;
   const effect=document.createElement("div");
   effect.className=`battle-effect slash-effect ${variant==="special"?"special":"quick"}`;
-  effect.style.left=`${enemy?enemy.x:Math.min(heroX+12,92)}%`;
-  effect.style.bottom=`${(enemy?enemy.y:heroY)+112}px`;
+  if(enemy&&enemy.x<sourceX)effect.classList.add("facing-left");
+  effect.style.left=`${enemy?enemy.x:Math.min(sourceX+12,92)}%`;
+  effect.style.bottom=`${(enemy?enemy.y:sourceY)+112}px`;
   $("effectsLayer").appendChild(effect);
   setTimeout(()=>effect.remove(),400);
 }
@@ -420,8 +1065,27 @@ function spawnSkillRing(enemy){
   setTimeout(()=>effect.remove(),650);
 }
 
-function damageEnemy(enemy,amount,variant){
+function spawnHitParticles(enemy,variant){
+  const count=variant==="main"?8:5;
+  for(let i=0;i<count;i++){
+    const angle=(Math.PI*2*i/count)+Math.random()*.35;
+    const distance=14+Math.random()*22;
+    const particle=document.createElement("div");
+    particle.className=`battle-effect hit-particle ${variant||""}`;
+    particle.style.left=enemy.x+"%";
+    particle.style.bottom=(enemy.y+120)+"px";
+    particle.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+    particle.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+    $("effectsLayer").appendChild(particle);
+    setTimeout(()=>particle.remove(),420);
+  }
+}
+
+function damageEnemy(enemy,amount,variant,attacker){
+  if(!enemy.alive)return;
   enemy.hp-=amount;
+  playSoundEffect("hit");
+  spawnHitParticles(enemy,variant);
   const spark=document.createElement("div");
   spark.className=`battle-effect hit-spark ${variant||"normal"}`;
   spark.style.left=`${enemy.x}%`;
@@ -432,18 +1096,24 @@ function damageEnemy(enemy,amount,variant){
   void enemy.el.offsetWidth;
   enemy.el.classList.add("take-hit");
   setTimeout(()=>enemy.el.classList.remove("take-hit"),220);
-  showDamageNumber("-"+Math.round(amount),enemy.x,enemy.y+150);
+  showDamageNumber("-"+Math.round(amount),enemy.x,enemy.y+150,attacker?"ally-damage":"");
   enemy.el.querySelector(".health span").style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+"%";
   if(enemy.hp<=0){
     enemy.alive=false;
+    playSoundEffect("defeat");
     enemy.el.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(35px)"}],{duration:300}).onfinish=()=>enemy.el.remove();
   }
-  if(enemies.every(e=>!e.alive))setTimeout(()=>finishBattle(true),350);
+  if(enemies.every(e=>!e.alive))setTimeout(()=>{
+    if(!battleRunning)return;
+    if(battlePaused)battleFinishPending=true;
+    else finishBattle(true);
+  },350);
 }
 
 function finishBattle(won){
   if(!battleRunning)return;
   battleRunning=false;
+  playSoundEffect(won?"victory":"defeat");
   if(won){
     if(!save.completed.includes(currentLevel)){
       save.completed.push(currentLevel); save.gold+=levels[currentLevel].reward;
@@ -469,26 +1139,18 @@ function finishBattle(won){
 }
 
 $("openHeroes").onclick=()=>{renderHeroes();showScreen("heroScreen");};
+$("audioToggle").onclick=toggleAudio;
 $("closeHeroes").onclick=()=>{renderMap();showScreen("mapScreen");};
-$("startLevel").onclick=()=>{
-  const level=levels[currentLevel];
-  if(currentLevel===0){
-    $("briefingTitle").textContent=level.name+"：当阳追击";
-    $("briefingStory").textContent=level.story;
-    $("briefingNote").textContent=level.historyNote;
-    $("briefingModal").classList.add("open");
-    $("briefingModal").setAttribute("aria-hidden","false");
-  }else startBattle();
-};
-$("briefingBack").onclick=()=>{$("briefingModal").classList.remove("open");$("briefingModal").setAttribute("aria-hidden","true");};
-$("briefingStart").onclick=startBattle;
-$("leaveBattle").onclick=()=>{$("resultModal").classList.remove("open");battleRunning=false;renderMap();showScreen("mapScreen");};
+$("leaveBattle").onclick=leaveBattle;
+$("battlePauseButton").onclick=()=>setBattlePaused(!battlePaused);
+$("resumeBattleButton").onclick=()=>setBattlePaused(false);
+$("exitPausedBattleButton").onclick=leaveBattle;
 $("attackButton").onclick=attack;
 $("skillButton").onclick=mainSkill;
 $("minorSkillButton").onclick=minorSkill;
 $("dashButton").onclick=dash;
 $("arena").addEventListener("mousedown",event=>{
-  if(event.button!==0||event.target.closest(".controls-panel"))return;
+  if(event.button!==0||event.target.closest(".controls-panel,.party-hud"))return;
   event.preventDefault();
   attack();
 });
@@ -503,14 +1165,40 @@ document.querySelectorAll("[data-move]").forEach(button=>{
   button.addEventListener("pointercancel",end);
   button.addEventListener("pointerleave",end);
 });
+document.addEventListener("pointerdown",event=>{
+  if(!event.target.closest("#audioToggle"))ensureAudio();
+},{capture:true,once:true});
 window.addEventListener("keydown",e=>{
+  ensureAudio();
+  if(e.key==="Escape"&&battleRunning){
+    e.preventDefault();
+    setBattlePaused(!battlePaused);
+    return;
+  }
+  if(battlePaused)return;
   const key=e.key.toLowerCase();
   keys[key]=true;
   if(key==="q")mainSkill();
   if(key==="e")minorSkill();
+  if(/^[1-3]$/.test(e.key))switchPartyMember(Number(e.key)-1);
   if(e.code==="Space"&&battleRunning){e.preventDefault();dash();}
 });
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener("blur",()=>{keys={};});
 
+try {
+  if (window.Sanguo3D.initialize($("arena"))) {
+    window.Sanguo3D.configureToggle($("sceneMode"));
+  } else {
+    $("sceneMode").disabled = true;
+    $("sceneMode").textContent = "2D 模式";
+    $("sceneMode").title = "此浏览器不支持 WebGL，已使用 2D 战场";
+  }
+} catch (error) {
+  console.error("3D battlefield initialization failed.", error);
+  $("sceneMode").disabled = true;
+  $("sceneMode").textContent = "2D 模式";
+  $("sceneMode").title = "3D 初始化失败，已使用 2D 战场";
+}
+renderAudioToggle();
 renderMap();

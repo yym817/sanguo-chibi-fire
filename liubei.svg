@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-labelledby="title desc">
+  <title id="title">刘备人物模型</title>
+  <desc id="desc">原创写实风格矢量画像，汉中王服甲、冠冕与双股剑。</desc>
+  <defs>
+    <linearGradient id="armor" x1=".12" y1="0" x2=".88" y2="1">
+      <stop stop-color="#e9d39a"/><stop offset=".32" stop-color="#a88d56"/><stop offset=".65" stop-color="#695737"/><stop offset="1" stop-color="#35362e"/>
+    </linearGradient>
+    <linearGradient id="robe" x1=".1" y1="0" x2=".85" y2="1">
+      <stop stop-color="#7a302d"/><stop offset=".42" stop-color="#a94d37"/><stop offset="1" stop-color="#482d2b"/>
+    </linearGradient>
+    <linearGradient id="green" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#78816a"/><stop offset=".48" stop-color="#465444"/><stop offset="1" stop-color="#252f2c"/>
+    </linearGradient>
+    <linearGradient id="skin" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#efd0a6"/><stop offset=".58" stop-color="#c99470"/><stop offset="1" stop-color="#805844"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffdf0"/><stop offset=".42" stop-color="#bac4bc"/><stop offset="1" stop-color="#596763"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <ellipse cx="160" cy="280" rx="91" ry="11" fill="#222820" opacity=".22" filter="url(#shadow)"/>
+  <!-- Twin swords -->
+  <path d="M65 252L54 118L61 103L69 118L78 252Z" fill="url(#steel)" stroke="#3e4844" stroke-width="3"/>
+  <path d="M57 206L75 204M55 221L77 219" stroke="#8c7043" stroke-width="3"/>
+  <path d="M55 250L78 250L77 259L56 260Z" fill="#9c7542" stroke="#45392c" stroke-width="2"/>
+  <path d="M255 252L245 118L252 103L260 118L269 252Z" fill="url(#steel)" stroke="#3e4844" stroke-width="3"/>
+  <path d="M248 206L266 204M247 221L268 219" stroke="#8c7043" stroke-width="3"/>
+  <path d="M246 250L269 250L268 259L247 260Z" fill="#9c7542" stroke="#45392c" stroke-width="2"/>
+  <!-- Robe and lamellar coat -->
+  <path d="M122 95Q96 103 83 129L64 232Q94 258 160 265Q225 260 257 231L233 128Q216 101 186 95Z" fill="url(#robe)" stroke="#382d29" stroke-width="4"/>
+  <path d="M125 105Q108 126 106 164L95 239L126 249L144 164L159 134Z" fill="url(#green)" stroke="#303b32" stroke-width="3"/>
+  <path d="M187 103Q214 119 220 157L240 236L209 249L187 164L166 134Z" fill="url(#green)" stroke="#303b32" stroke-width="3"/>
+  <path d="M132 106Q160 123 187 105L204 148L187 250L160 261L135 248L117 149Z" fill="url(#armor)" stroke="#403a2e" stroke-width="4"/>
+  <path d="M132 133L187 132M126 148L194 148M122 164L198 164M119 181L201 181M116 198L204 198M111 216L209 216M106 233L214 233" fill="none" stroke="#453d2f" stroke-width="3"/>
+  <path d="M135 137L183 137M130 153L190 153M126 170L194 170M123 187L197 187M119 204L201 204M115 221L205 221M111 237L209 237" fill="none" stroke="#e4cf91" stroke-width="2"/>
+  <path d="M145 113L160 132L176 113L182 148L160 166L138 148Z" fill="#a33b30" stroke="#50352c" stroke-width="3"/>
+  <path d="M157 133L160 224M138 242L160 254L182 242" fill="none" stroke="#e0c47e" stroke-width="3"/>
+  <path d="M143 180L160 188L178 180L177 200L160 210L143 200Z" fill="#9d7945" stroke="#514333" stroke-width="3"/>
+  <circle cx="160" cy="195" r="7" fill="#e4c66e" stroke="#5d4832" stroke-width="2"/>
+  <!-- Arms, cuffs, and hands -->
+  <path d="M104 122Q83 126 76 147L68 184Q74 197 91 193L112 162L124 139Z" fill="url(#green)" stroke="#303b32" stroke-width="4"/>
+  <path d="M215 121Q235 125 245 148L254 184Q248 198 231 193L209 162L196 139Z" fill="url(#green)" stroke="#303b32" stroke-width="4"/>
+  <path d="M71 181L93 178L99 191L83 204L68 196Z" fill="url(#skin)" stroke="#6b4d3e" stroke-width="3"/>
+  <path d="M230 181L252 178L258 193L243 205L227 196Z" fill="url(#skin)" stroke="#6b4d3e" stroke-width="3"/>
+  <path d="M78 151L94 155M226 154L243 150" stroke="#c7a969" stroke-width="4"/>
+  <!-- Neck and dignified face -->
+  <path d="M143 75L178 75L181 103Q160 115 139 101Z" fill="url(#skin)" stroke="#755642" stroke-width="3"/>
+  <path d="M132 43Q138 20 161 20Q185 22 190 45L186 73Q178 91 160 91Q141 88 134 73Z" fill="url(#skin)" stroke="#5e493a" stroke-width="3"/>
+  <path d="M137 44Q148 37 158 42M166 42Q178 37 185 44" fill="none" stroke="#534138" stroke-width="3"/>
+  <path d="M143 52L154 52M169 52L180 51" stroke="#282927" stroke-width="3" stroke-linecap="round"/>
+  <path d="M162 50L158 64L165 66M151 73Q163 78 175 71" fill="none" stroke="#805844" stroke-width="2"/>
+  <path d="M134 50Q126 51 121 56Q127 61 136 59M187 50Q196 51 201 56Q195 62 186 59" fill="none" stroke="url(#skin)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M147 80Q160 86 175 80" fill="none" stroke="#78533f" stroke-width="2"/>
+  <!-- Emperor's crown and hair -->
+  <path d="M128 43Q124 25 139 15L183 15Q198 27 192 45L181 40L173 30L160 39L146 29L138 44Z" fill="url(#armor)" stroke="#443a2b" stroke-width="4"/>
+  <path d="M137 38Q160 30 184 38M145 20L144 35M176 20L176 35" fill="none" stroke="#f2dfa0" stroke-width="2"/>
+  <path d="M148 13L160 4L173 13L169 29L151 29Z" fill="#a63e31" stroke="#51352c" stroke-width="3"/>
+  <path d="M160 7V21M151 17H169" stroke="#e2c36d" stroke-width="2"/>
+  <circle cx="160" cy="36" r="4" fill="#e7c86d"/>
+  <path d="M137 43Q131 60 136 73M184 42Q190 59 185 73" fill="none" stroke="#51463a" stroke-width="4"/>
+  <!-- Brocade and edge highlights -->
+  <path d="M94 226Q108 230 121 226M199 226Q214 230 229 225M101 238Q113 242 125 239M195 239Q208 242 220 237" fill="none" stroke="#d3b86e" stroke-width="2"/>
+  <path d="M147 108Q160 117 174 108M148 114L160 126L172 114" fill="none" stroke="#f0d991" stroke-width="2"/>
+</svg>

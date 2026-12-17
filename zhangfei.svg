@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-labelledby="title desc">
+  <title id="title">张飞人物模型</title>
+  <desc id="desc">原创写实风格矢量画像，黑甲、虎须与丈八蛇矛。</desc>
+  <defs>
+    <linearGradient id="armor" x1=".12" y1="0" x2=".88" y2="1">
+      <stop stop-color="#73716a"/><stop offset=".35" stop-color="#444744"/><stop offset=".72" stop-color="#262c2b"/><stop offset="1" stop-color="#141a1a"/>
+    </linearGradient>
+    <linearGradient id="leather" x1=".15" y1="0" x2=".9" y2="1">
+      <stop stop-color="#8a4936"/><stop offset=".48" stop-color="#59362f"/><stop offset="1" stop-color="#302b29"/>
+    </linearGradient>
+    <linearGradient id="skin" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#d9a77f"/><stop offset=".55" stop-color="#a87658"/><stop offset="1" stop-color="#60463b"/>
+    </linearGradient>
+    <linearGradient id="steel" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#f7eed0"/><stop offset=".38" stop-color="#b7b9ad"/><stop offset=".72" stop-color="#666f6a"/><stop offset="1" stop-color="#333a37"/>
+    </linearGradient>
+    <linearGradient id="beard" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#252525"/><stop offset=".5" stop-color="#101516"/><stop offset="1" stop-color="#4a4038"/>
+    </linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <ellipse cx="160" cy="280" rx="96" ry="12" fill="#171c1b" opacity=".3" filter="url(#shadow)"/>
+  <!-- Serpent spear -->
+  <path d="M76 270L91 65" stroke="#49382a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M72 232L99 235M73 214L101 217" stroke="#b28a4f" stroke-width="4"/>
+  <path d="M90 73Q69 61 64 43Q59 27 75 12Q76 32 91 37Q100 19 116 13Q108 35 117 44Q132 37 143 43Q126 56 116 70Q103 81 90 73Z" fill="url(#steel)" stroke="#343a36" stroke-width="4"/>
+  <path d="M70 39Q92 53 119 45M77 55Q94 64 111 56M91 72L117 48" fill="none" stroke="#f5e8bd" stroke-width="3"/>
+  <path d="M83 76Q96 84 109 76L104 91L88 94Z" fill="#9d342b" stroke="#4b352a" stroke-width="3"/>
+  <!-- Heavy battle robe -->
+  <path d="M119 99Q93 105 80 132L57 229Q90 259 160 267Q232 260 264 228L239 130Q219 103 188 96Z" fill="url(#leather)" stroke="#282725" stroke-width="4"/>
+  <path d="M121 109Q101 126 98 157L78 238L114 250L139 160L157 132Z" fill="url(#armor)" stroke="#252927" stroke-width="4"/>
+  <path d="M190 108Q215 122 223 159L244 237L208 250L185 160L165 132Z" fill="url(#armor)" stroke="#252927" stroke-width="4"/>
+  <path d="M128 108Q160 125 190 108L207 150L188 251L160 263L133 250L115 149Z" fill="url(#armor)" stroke="#1b2222" stroke-width="5"/>
+  <path d="M128 139L191 139M123 156L196 156M119 174L201 174M115 192L205 192M111 210L209 210M107 228L213 228M103 244L217 244" fill="none" stroke="#171d1d" stroke-width="4"/>
+  <path d="M133 142L185 142M129 160L190 160M125 178L195 178M121 196L199 196M117 214L203 214M113 232L207 232M110 247L210 247" fill="none" stroke="#8a8b7b" stroke-width="2"/>
+  <path d="M145 112L160 132L176 112L185 147L160 167L136 147Z" fill="#7a392e" stroke="#342b27" stroke-width="3"/>
+  <path d="M160 132L160 244M137 246L160 258L183 246" fill="none" stroke="#ba9657" stroke-width="3"/>
+  <path d="M143 184L160 192L178 184L176 204L160 215L144 204Z" fill="#715638" stroke="#312d27" stroke-width="3"/>
+  <circle cx="160" cy="197" r="6" fill="#bba064" stroke="#2f2c27" stroke-width="2"/>
+  <!-- Broad arms and wrapped fists -->
+  <path d="M104 124Q83 127 73 149L69 181Q77 197 94 192L115 160L126 140Z" fill="url(#armor)" stroke="#202625" stroke-width="4"/>
+  <path d="M215 123Q238 128 248 150L252 182Q245 198 228 192L207 160L195 140Z" fill="url(#armor)" stroke="#202625" stroke-width="4"/>
+  <path d="M71 178L96 176L103 191L87 205L69 196Z" fill="url(#skin)" stroke="#584137" stroke-width="3"/>
+  <path d="M226 178L251 176L258 191L242 205L224 196Z" fill="url(#skin)" stroke="#584137" stroke-width="3"/>
+  <path d="M78 151L98 155M222 155L242 151" stroke="#9f8354" stroke-width="4"/>
+  <!-- Neck, fierce face, and thick beard -->
+  <path d="M143 74L178 74L181 101Q160 114 139 100Z" fill="url(#skin)" stroke="#574035" stroke-width="3"/>
+  <path d="M132 41Q136 18 161 19Q187 21 191 46L185 73Q177 91 160 91Q142 88 134 73Z" fill="url(#skin)" stroke="#4e3a31" stroke-width="3"/>
+  <path d="M135 43Q147 34 159 40M165 40Q179 34 187 44" fill="none" stroke="#242423" stroke-width="5"/>
+  <path d="M142 51L154 50M169 50L182 50" stroke="#141918" stroke-width="4" stroke-linecap="round"/>
+  <path d="M162 48L157 64L165 66M149 73Q162 77 176 70" fill="none" stroke="#4d382e" stroke-width="2"/>
+  <path d="M137 76Q145 72 153 78L160 87L168 77Q177 72 185 77L181 103L170 134L160 174L150 136L140 105Z" fill="url(#beard)" stroke="#171b1b" stroke-width="3"/>
+  <path d="M145 91Q154 103 151 124M176 91Q165 107 169 126M160 92L160 153M149 128L157 147M171 128L163 147" fill="none" stroke="#786d5e" stroke-width="2" opacity=".75"/>
+  <path d="M141 79Q151 84 160 83Q171 83 181 78" fill="none" stroke="#171b1b" stroke-width="5"/>
+  <!-- Dark warrior's headwrap and crest -->
+  <path d="M127 44Q123 22 141 13L181 13Q199 25 193 47L182 41L174 30L160 39L146 29L138 45Z" fill="url(#armor)" stroke="#171d1d" stroke-width="4"/>
+  <path d="M136 39Q160 29 185 39M145 19L144 35M176 19L176 35" fill="none" stroke="#a99b73" stroke-width="2"/>
+  <path d="M153 13Q143 3 151 0Q166 3 170 14L164 25Z" fill="#a74032" stroke="#482d27" stroke-width="2"/>
+  <circle cx="160" cy="35" r="4" fill="#c9aa62"/>
+  <path d="M138 45Q132 61 137 74M185 44Q190 60 185 74" fill="none" stroke="#242a29" stroke-width="4"/>
+</svg>
